@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["postgresqlExtensions"]
@@ -173,4 +174,178 @@ model VerificationCode {
   token     String
   expiresAt DateTime
   createdAt DateTime @default(now())
+=======
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+enum Highlight {
+  HighSpeedInternetAccess
+  Heating
+  SmokeFree
+  CableReady
+  SatelliteTV
+  DoubleVanities
+  TubShower
+  Intercom
+  SprinklerSystem
+  RecentlyRenovated
+  CloseToTransit
+  GreatView
+  QuietNeighborhood
+}
+
+enum Amenity {
+  WasherDryer
+  AirConditioning
+  Dishwasher
+  HighSpeedInternet
+  HardwoodFloors
+  WalkInClosets
+  Microwave
+  Refrigerator
+  Pool
+  Gym
+  Parking
+  PetsAllowed
+  WiFi
+}
+
+
+enum ApplicationStatus {
+  Pending
+  Denied
+  Approved
+}
+
+enum PaymentStatus {
+  Pending
+  Paid
+}
+
+model Property {
+  id                Int          @id @default(autoincrement())
+  name              String
+  description       String
+  pricePerMonth     Float
+  otherFees         Float
+  totalFee          Float
+  applicationFee    Float
+  photoUrls         String[]
+  amenities         Amenity[]
+  highlights        Highlight[]
+  isPetsAllowed     Boolean      @default(false)
+  isParkingIncluded Boolean      @default(false)
+  beds              Int
+  baths             Float
+  squareFeet        Int?         @default(0)
+  propertyType      String
+  postedDate        DateTime     @default(now())
+  averageRating     Float?       @default(0)
+  numberOfReviews   Int?         @default(0)
+
+  publishStatus     Boolean      @default(false)
+  activeStatus      Boolean      @default(false)
+  deleteStatus      Boolean      @default(false)
+
+  locationId        Int
+  managerId         Int  
+
+  location     Location      @relation(fields: [locationId], references: [id])
+  manager      Manager       @relation(fields: [managerId], references: [id])
+  applications Application[]  
+  favoritedBy  Tenant[]      @relation("TenantFavorites")
+}
+
+model Manager {
+  id          Int    @id @default(autoincrement())
+  role        String 
+  firstName   String
+  lastName    String
+  email       String @unique
+  phone       String
+  state       String
+  city        String
+  password    String
+
+  address     String @default("")
+  nin         String @default("")
+  tire        String @default("1")
+  emailVerified Boolean @default(false)
+  profileVerified Boolean @default(false)
+  
+  managedProperties Property[]
+}
+
+model Tenant {
+  id          Int    @id @default(autoincrement())
+  role        String
+  firstName   String
+  lastName    String
+  email       String @unique
+  phone       String
+  state       String
+  city        String
+  password    String
+  emailVerified Boolean @default(false)
+
+  favorites    Property[]    @relation("TenantFavorites")
+  applications Application[]
+}
+
+model Location {
+  id          Int                                   @id @default(autoincrement())
+  address     String
+  city        String
+  state       String
+  country     String
+  postalCode  String
+  coordinates Unsupported("geography(Point, 4326)")
+
+  properties Property[]
+}
+
+model Application {
+  id              Int               @id @default(autoincrement())
+  applicationDate DateTime
+  status          ApplicationStatus
+  propertyId      Int
+  tenantId        Int
+  name            String
+  email           String
+  phoneNumber     String
+  message         String?
+  createdAt       DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id])
+  tenant   Tenant   @relation(fields: [tenantId], references: [id])
+}
+
+
+model Payment {
+  id            Int           @id @default(autoincrement())
+  type          String
+  email         String
+  amount        Float
+  reference     String @unique
+  paymentStatus PaymentStatus
+  userId     Int
+  createdAt DateTime @default(now())
+}
+
+
+model VerificationCode {
+  id        Int    @id @default(autoincrement())
+  email     String @unique
+  token     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+>>>>>>> dc674329f07e3ad51545dfaf9c7f724d1d01481a
 }

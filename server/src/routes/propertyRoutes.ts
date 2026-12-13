@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import express from "express";
 import {
     getProperties,
@@ -29,4 +30,29 @@ router.post(
 router.delete("/:id", authMiddleware, deleteProperty);
 
 
+=======
+import express from "express";
+import {
+    getProperties,
+    getProperty,
+    createProperty,
+} from "../controllers/propertyControllers.js";
+import multer from "multer";
+import { authMiddleware } from "../middleware/authMiddleware.js";
+
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+
+const router = express.Router();
+
+router.get("/", getProperties);
+router.get("/:id", getProperty);
+router.post(
+    "/",
+    authMiddleware,
+    upload.array("photoUrls"),
+    createProperty
+);
+
+>>>>>>> dc674329f07e3ad51545dfaf9c7f724d1d01481a
 export default router;
