@@ -1,39 +1,39 @@
 "use server"
-
 import z from "zod"
 import { propertyValidation } from "../validations"
 import { cookies } from 'next/headers';
-import { Property, Tenant } from "../types/prismaTypes";
+import { Property, PropertyType, Tenant } from "../types/prismaTypes";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { initializePaymentAction, savePayment, updatePaymentStatus } from "./payment";
+import { revalidatePath } from "next/cache";
+import { deleteUploadedMediaAction } from "./media";
+import { resolveMediaUrl } from "../utils";
 
 // AI generate suggestion base on image selected
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
-
-export type ActionState = {
+export type SavePropertyReturn = {
     success: boolean;
-    data: Tenant,
     error: string | null;
-    fieldErrors: Record<string, string[]> | null;
+    ref?: string;
+    email?: string;
+    amount?: number;
 };
-export const createProperty = async (prevState: ActionState, formData: FormData): Promise<ActionState> => {
+
+export const validatePropertyInput = async (formData: FormData): Promise<any> => {
 
     try {
-        const images = formData.getAll("photoUrls").filter((item) => item.name !== "undefined")
-        console.log(images)
         const formValues = {
             name: formData.get("name"),
             description: formData.get("description"),
             pricePerMonth: formData.get("pricePerMonth"),
             otherFees: formData.get("otherFees"),
             applicationFee: formData.get("applicationFee"),
-            photoUrls: images,
             amenities: formData.getAll("amenities"),
             highlights: formData.getAll("highlights"),
             beds: formData.get("beds"),
             baths: formData.get("baths"),
             squareFeet: formData.get("squareFeet"),
-
             address: formData.get("address"),
             city: formData.get("city"),
             state: formData.get("state"),
@@ -41,36 +41,65 @@ export const createProperty = async (prevState: ActionState, formData: FormData)
             postalCode: formData.get("postalCode")
         }
 
-        // console.log(formValues)
-        const validatedData = await propertyValidation.parseAsync(formValues)
+        await propertyValidation.parseAsync(formValues)
 
-        const uploadFormData = new FormData();
+        const validatedData = {
+            ...formValues,
+            managerId: String(formData.get("managerId")),
+            pricePerMonth: String(formData.get("pricePerMonth")),
+            totalFee: String(formData.get("totalFee")),
+            applicationFee: String(formData.get("applicationFee")),
+            isPetsAllowed: String(formData.get("isPetAllowed")),
+            isParkingIncluded: String(formData.get("isParkingIncluded")),
+            PropertyType: String(formData.get("PropertyType")),
+            beds: String(formData.get("beds")),
+            baths: String(formData.get("baths")),
+            squareFeet: String(formData.get("squareFeet")),
+            activeStatus: String(formData.get("activeStatus")),
+        }
 
-        uploadFormData.append('managerId', String(formData.get("managerId")));
-        uploadFormData.append('name', validatedData.name);
-        uploadFormData.append('description', validatedData.description);
-        uploadFormData.append('pricePerMonth', String(validatedData.pricePerMonth));
-        uploadFormData.append('otherFees', String(validatedData.otherFees));
-        uploadFormData.append('totalFee', String(formData.get("totalFee")));
-        uploadFormData.append('applicationFee', String(validatedData.applicationFee));
-        uploadFormData.append('isPetsAllowed', String(formData.get("isPetsAllowed")));
-        uploadFormData.append('isParkingIncluded', String(formData.get("isParkingIncluded")));
-        validatedData.photoUrls?.forEach((file) => {
-            uploadFormData.append("photoUrls", file); // Multiple files
-        });
-        uploadFormData.append('propertyType', String(formData.get("propertyType")));
-        uploadFormData.append('amenities', JSON.stringify(validatedData.amenities));
-        uploadFormData.append('highlights', JSON.stringify(validatedData.highlights));
-        uploadFormData.append('beds', String(validatedData.beds));
-        uploadFormData.append('baths', String(validatedData.baths));
-        uploadFormData.append('squareFeet', String(validatedData.squareFeet));
 
-        uploadFormData.append('address', validatedData.address);
-        uploadFormData.append('city', validatedData.city);
-        uploadFormData.append('state', validatedData.state);
-        uploadFormData.append('country', validatedData.country);
-        uploadFormData.append('postalCode', validatedData.postalCode);
+        // uploadFormData.append('managerId', String(formData.get("managerId")));
+        // uploadFormData.append('name', validatedData.name);
+        // uploadFormData.append('description', validatedData.description);
+        // uploadFormData.append('pricePerMonth', String(validatedData.pricePerMonth));
+        // uploadFormData.append('otherFees', String(validatedData.otherFees));
+        // uploadFormData.append('totalFee', String(formData.get("totalFee")));
+        // uploadFormData.append('applicationFee', String(validatedData.applicationFee));
+        // uploadFormData.append('isPetsAllowed', String(formData.get("isPetsAllowed")));
+        // uploadFormData.append('isParkingIncluded', String(formData.get("isParkingIncluded")));
+        // uploadFormData.append('propertyType', String(formData.get("propertyType")));
+        // uploadFormData.append('amenities', JSON.stringify(validatedData.amenities));
+        // uploadFormData.append('highlights', JSON.stringify(validatedData.highlights));
+        // uploadFormData.append('beds', String(validatedData.beds));
+        // uploadFormData.append('baths', String(validatedData.baths));
+        // uploadFormData.append('squareFeet', String(validatedData.squareFeet));
+        // uploadFormData.append('address', validatedData.address);
+        // uploadFormData.append('city', validatedData.city);
+        // uploadFormData.append('state', validatedData.state);
+        // uploadFormData.append('country', validatedData.country);
+        // uploadFormData.append('postalCode', validatedData.postalCode);
+        // uploadFormData.append('activeStatus', String(formData.get("activeStatus")));
 
+
+        return { success: true, data: validatedData, error: null }
+
+
+    } catch (error) {
+        if (error instanceof z.ZodError) {
+            const fieldErrors = error.flatten().fieldErrors
+            return { success: false, error: null, fieldErrors }
+        }
+        else {
+            console.log(error)
+            return { success: false, error: "Something went wrong, try again" }
+        }
+    }
+}
+
+export const savePropertyData = async (formData: FormData): Promise<SavePropertyReturn> => {
+
+    try {
 
         const cookieStore = await cookies();
         const token = cookieStore.get('session-token');
@@ -78,33 +107,49 @@ export const createProperty = async (prevState: ActionState, formData: FormData)
         const res = await fetch(`${process.env.API_BASE_URL}/properties`, {
             method: "POST",
             headers: {
+                'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token?.value}`
             },
-            body: uploadFormData
+            body: formData
         })
 
-        if (res.status !== 201) {
-            console.log(res)
-        }
-
-        const resData: Promise<{ success: boolean, data: Tenant, error: string | null }> = res.json()
+        const resData: Promise<{ success: boolean, data: Property, error: string | null }> = res.json()
         const data = await resData
 
         if (!data.success) {
-            return { success: false, data: null, error: data.error, fieldErrors: null }
+            return { success: false, error: data.error }
         }
 
-        return { success: true, data: data.data, error: null, fieldErrors: null }
+        const managerEmail = data.data.manager.email
+        const managerId = formData.get("managerId")
+
+        // initialize the payment
+        const amount = 100
+        const payment = await initializePaymentAction("manager", managerEmail, amount)
+        if (!payment.status) {
+            return { success: false, error: "Payment initialization not successful. Property is in pending state" }
+        }
+
+        const paymentRes = await savePayment("property", managerEmail, 100, payment.data.reference, managerId)
+        if (!paymentRes.success) {
+            return { success: false, error: "Payment not saved. Property is in pending state" }
+        }
+
+        // Set cookie options
+        cookieStore.set({
+            name: 'paymentDetails',
+            value: JSON.stringify({ propertyId: data.data.id, ref: payment.data.reference }) || "",
+            httpOnly: true,
+            secure: false, // Use secure cookies in production
+            maxAge: 60 * 60 * 1 * 1, // 1 hr
+            path: '/',
+            sameSite: 'lax',
+        })
+        return { success: true, email: managerEmail, amount: amount, ref: payment.data.reference, error: null }
 
     } catch (error) {
-        if (error instanceof z.ZodError) {
-            const fieldErrors = error.flatten().fieldErrors
-            return { success: false, data: null, error: null, fieldErrors }
-        }
-        else {
-            console.log(error)
-            throw new Error("Something went wrong")
-        }
+        console.log(error)
+        return { success: false, error: "Something went wrong, try again" }
     }
 }
 
@@ -163,6 +208,7 @@ export const getProperty = async (id: number) => {
 
     if (res.status !== 200) {
         console.log(res)
+        return
     }
 
     const resData: Promise<{ success: boolean, data: Property, error: string | null }> = res.json()
@@ -175,7 +221,6 @@ export const getProperty = async (id: number) => {
 
     return { success: true, data: data.data, error: null }
 }
-
 
 export async function AiGenerateDescriptionSuggestions(formData: FormData) {
     try {
@@ -235,3 +280,85 @@ export async function AiGenerateDescriptionSuggestions(formData: FormData) {
         return { success: false, error: "Something went wrong on the server." }
     }
 }
+
+export const updatePropertyStatus = async (id: string) => {
+    try {
+        const cookieStore = await cookies();
+        const token = cookieStore.get('session-token');
+
+        const res = await fetch(`${process.env.API_BASE_URL}/properties/${id}/update-pending`, {
+            method: "PUT",
+            headers: {
+                'Authorization': `Bearer ${token?.value}`
+            }
+        })
+
+
+        const resData: Promise<{ success: boolean, error: string | null }> = res.json()
+        const data = await resData
+
+        if (!data.success) {
+            return { success: false, error: data.error }
+        }
+        return { success: true, error: null }
+
+    } catch (error) {
+        console.log("Error updating status " + error)
+        return { success: false, error: "Server error updating status: Try again" }
+    }
+}
+
+
+export const deleteProperty = async (prevState: unknown, { id, mediaKeys, reservedMedia }: { id: string, mediaKeys: string[], reservedMedia: { key: string, mediaType: string } }) => {
+    try {
+        const cookieStore = await cookies();
+        const token = cookieStore.get("session-token");
+
+        const newMediaKeys = mediaKeys.filter((item) => resolveMediaUrl(item) !== reservedMedia.key)
+
+        // 1. Delete images & videos from R2 first
+        const r2Result = await deleteUploadedMediaAction(newMediaKeys);
+        if (!r2Result.ok) {
+            return { success: false, error: r2Result.error ?? "Failed to delete property media from R2" };
+        }
+
+
+        // 2. update the property image record from your backend API
+        const resUpdate = await fetch(`${process.env.API_BASE_URL}/properties/${id}/image-update`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token?.value}`,
+            },
+            body: JSON.stringify([reservedMedia])
+        });
+
+
+        const dataUpdate: { success: boolean; error: string | null } = await resUpdate.json();
+
+        if (!resUpdate.ok || !dataUpdate.success) {
+            return { success: false, error: dataUpdate.error ?? "Failed to Update media record" };
+        }
+
+
+        // 2. Delete the property record from your backend API
+        const res = await fetch(`${process.env.API_BASE_URL}/properties/${id}`, {
+            method: "DELETE",
+            headers: {
+                Authorization: `Bearer ${token?.value}`,
+            },
+        });
+
+        const data: { success: boolean; error: string | null } = await res.json();
+
+        if (!res.ok || !data.success) {
+            return { success: false, error: data.error ?? "Failed to delete property" };
+        }
+        revalidatePath('/managers/properties', 'page')
+
+        return { success: true, error: null };
+    } catch (error) {
+        console.log("Error deleting property: " + error);
+        return { success: false, error: "Server error deleting property: Try again" };
+    }
+};

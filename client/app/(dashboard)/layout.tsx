@@ -32,12 +32,12 @@ const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
 
     return (
         <SidebarProvider>
-            <div className="min-h-screen w-full bg-primary-50">
+            <div className="min-h-screen  w-full">
                 <Navbar authUser={authUser?.data} />
                 <div style={{ marginTop: `${NAVBAR_HEIGHT}px` }}>
                     <main className="flex">
                         <Sidebar userType={authUser?.data?.role?.toLowerCase()} />
-                        <div className="grow transition-all duration-300 p-5">
+                        <div className="grow w-full transition-all duration-300 p-5">
                             {children}
                         </div>
                     </main>

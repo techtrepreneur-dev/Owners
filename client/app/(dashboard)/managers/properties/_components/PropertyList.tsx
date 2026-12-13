@@ -2,6 +2,7 @@
 import Card from '@/components/Card'
 import { Button } from '@/components/ui/button'
 import { Plus, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { FiSearch, FiSliders } from 'react-icons/fi'
 
@@ -11,20 +12,43 @@ export default function PropertyList({ properties }) {
     const [clearSearch, setClearSearch] = useState<boolean>(false);
     const [propertyData, setPropertyData] = useState(properties);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
-    const [filterOptions, setFilterOptions] = useState(['', '']);
+    const [filterOptions, setFilterOptions] = useState<[string, string | boolean]>(['active', true]);
+    const router = useRouter()
 
-    function handleFilter(type: string, value: string) {
+    useEffect(() => {
+        setPropertyData(properties);
+    }, [properties]);
+
+    function handleFilter(type: string, value: string | boolean) {
         let result
-        if (type == "status") {
-            result = properties.filter((property) => property.status == value)
+        if (type == "active") {
+            result = properties.filter((property) => property.activeStatus == value)
             setFilterOptions([type, value])
-        } else if (type == "beds") {
+        }
+
+        else if (type == "inactive") {
+            result = properties.filter((property) => property.activeStatus == value)
+            setFilterOptions([type, value])
+        }
+
+        else if (type == "pending") {
+            result = properties.filter((property) => property.pendingStatus == value)
+            setFilterOptions([type, value])
+        }
+        else if (type == "listed") {
+            result = properties.filter((property) => property.pendingStatus == value)
+            setFilterOptions([type, value])
+        }
+
+        else if (type == "beds") {
             result = properties.filter((property) => property.beds == value)
             setFilterOptions([type, value])
-        } else if (type == "baths") {
+        }
+        else if (type == "baths") {
             result = properties.filter((property) => property.baths == value)
             setFilterOptions([type, value])
-        } else {
+        }
+        else {
             setFilterOptions(["", ""])
             result = properties
         }
@@ -34,6 +58,8 @@ export default function PropertyList({ properties }) {
     useEffect(() => {
         handleSearch()
     }, [searchTerm])
+
+
     // Handle search 
     function handleSearch() {
         if (searchTerm !== "") {
@@ -53,7 +79,7 @@ export default function PropertyList({ properties }) {
     return (
         <div>
             <div className="flex items-center justify-between">
-                <div className="flex gap-3 items-center  my-3">
+                <div className="flex gap-4 items-center  my-3">
                     {/* Search Bar */}
                     <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -75,7 +101,7 @@ export default function PropertyList({ properties }) {
 
                     {/* filter */}
                     <div className='relative'>
-                        <div onClick={() => setFilterModalOpen(!filterModalOpen)} className='cursor-pointer'>
+                        <div onClick={() => setFilterModalOpen(!filterModalOpen)} className='cursor-pointer bg-primary-100 p-2 rounded border border-primary-200'>
                             <FiSliders className="text-gray-500 h-4 w-4" />
                         </div>
                         {/* filter modal box */}
@@ -91,30 +117,35 @@ export default function PropertyList({ properties }) {
                                     <div className="space-y-1">
                                         <div className='flex gap-2'>
                                             <button
-                                                onClick={() => handleFilter("status", "active")}
-                                                className="w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
-                                                bg-primary-50 text-secondary-800 border-l-2 border-secondary-800">
-                                                <span>Active</span>
+                                                onClick={() => handleFilter("listed", false)}
+                                                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
+                                                bg-primary-50 ${filterOptions[0] === "listed" && "border-l-4 border-secondary-800"} text-primary-600  font-semibold`}>
+                                                <span>Listed</span>
                                             </button>
+
                                             <button
-                                                className="w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
-                                                bg-green-50 text-green-700">
-                                                <span>Inactive</span>
-                                            </button>
-                                        </div>
-                                        <div className='flex gap-2 mt-1.5'>
-                                            <button
-                                                className="w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
-                                                bg-green-50 text-green-700">
-                                                <span>Published</span>
-                                            </button>
-                                            <button
-                                                className="w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
-                                                bg-green-50 text-green-700">
-                                                <span>Declined</span>
+                                                onClick={() => handleFilter("pending", true)}
+                                                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
+                                                bg-primary-50 ${filterOptions[0] === "pending" && "border-l-4 border-secondary-800"} text-primary-600  font-semibold`}>
+                                                <span>Pending</span>
                                             </button>
                                         </div>
 
+                                        <div className='flex gap-2'>
+                                            <button
+                                                onClick={() => handleFilter("active", true)}
+                                                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
+                                                bg-primary-50 ${filterOptions[0] === "active" && "border-l-4 border-secondary-800"} text-primary-600  font-semibold`}>
+                                                <span>Active</span>
+                                            </button>
+
+                                            <button
+                                                onClick={() => handleFilter("inactive", false)}
+                                                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
+                                                bg-primary-50 ${filterOptions[0] === "inactive" && "border-l-4 border-secondary-800"} text-primary-600  font-semibold`}>
+                                                <span>Inactive</span>
+                                            </button>
+                                        </div>
                                     </div>
 
                                     {/* radio buttons beds */}
@@ -153,14 +184,14 @@ export default function PropertyList({ properties }) {
                                     <div className='flex gap-3 mt-4 justify-end'>
                                         <button
                                             onClick={() => handleFilter("", "")}
-                                            className="px-2 py-1 cursor-pointer text-sm rounded-md transition-colors duration-150 flex items-center
-                                                border-primary-400 text-primary-500 border-2">
+                                            className="px-2 py-1 cursor-pointer text-xs rounded-md transition-colors duration-150 flex items-center
+                                                border-primary-400 text-primary-500 border">
                                             Clear
                                         </button>
                                         <button
                                             onClick={() => setFilterModalOpen(false)}
-                                            className="px-2 py-1 text-sm cursor-pointer rounded-md transition-colors duration-150 flex items-center
-                                                border-red-400 text-red-400 border-2">
+                                            className="px-2 py-1 text-xs cursor-pointer rounded-md transition-colors duration-150 flex items-center
+                                                border-primary-400 text-primary-500 border">
                                             Close
                                         </button>
                                     </div>
@@ -174,25 +205,25 @@ export default function PropertyList({ properties }) {
                 {/* add property button */}
                 <div>
                     <Button
+                        onClick={() => router.push("/managers/newproperty")}
                         variant="secondary"
-                        className="md:ml-4 shadow bg-secondary-800 text-primary-100 hover:bg-primary-100 hover:text-primary-700">
+                        className="md:ml-4 shadow bg-primary-700 text-primary-100 hover:bg-primary-100 hover:text-primary-700">
                         <>
-                            <Plus className="h-4 w-4" />
+                            <Plus className="h-4 w-4 text-secondary-600" />
                             <span className="hidden md:block">New Property</span>
                         </>
                     </Button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mt-5 gap-6">
 
                 {propertyData?.map((property) => (
                     <Card
                         key={property?.id}
                         property={property}
-                        isFavorite={true}
                         showFavoriteButton={false}
-                        propertyLink={`/tenants/residences/${property?.id}`}
+                        propertyLink={`/managers/properties/${property?.id}`}
                     />
                 ))}
             </div>

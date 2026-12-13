@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    minimumCacheTTL: 86400, // 24 hours
     remotePatterns: [
       {
         protocol: "https",
@@ -26,6 +27,11 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "pub-752b7e1c8ade4c42b32384a8b58eae09.r2.dev",
+        pathname: "/images/**",
+      }
     ],
   },
 }

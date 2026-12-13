@@ -4,7 +4,6 @@ import z from "zod"
 import { applicationValidation } from "../validations"
 import { cookies, headers } from 'next/headers';
 import { Application, PaymentStatus, Property } from "../types/prismaTypes";
-import { redirect } from "next/navigation";
 import { initializePaymentAction, savePayment } from "./payment";
 import { revalidatePath } from "next/cache";
 
@@ -32,7 +31,7 @@ export const createApplication = async (prevState: ActionState, formData: FormDa
 
         const validatedData = await applicationValidation.parseAsync(formValues)
 
-        const payment = await initializePaymentAction(validatedData.email, 50)
+        const payment = await initializePaymentAction("tenant", validatedData.email, 50)
         if (!payment.status) {
             return { success: false, error: payment.error, url: null, fieldErrors: null }
         }
@@ -140,8 +139,9 @@ export const saveApplication = async (formValues) => {
     }
 }
 
-export const approveApplication = async (prevState: unknown, id: string) => {
+export const approveApplication = async (prevState: unknown, { id, propertyId }: { id: string, propertyId: string }) => {
     try {
+        console.log(id, propertyId)
         const cookieStore = await cookies();
         const token = cookieStore.get('session-token');
 
@@ -151,20 +151,21 @@ export const approveApplication = async (prevState: unknown, id: string) => {
                 'Authorization': `Bearer ${token?.value}`,
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ id })
+            body: JSON.stringify({ id, propertyId })
         })
 
         if (res.status !== 201) {
             console.log(res)
         }
 
-        const resData: Promise<{ success: boolean, data?: Application, error: string | null }> = res.json()
+        const resData: Promise<{ success: boolean, error: string | null }> = res.json()
         const data = await resData
 
         if (!data.success) {
             return { success: false, error: data.error }
         }
-        return { success: true, data: data.data, error: null }
+        revalidatePath('/managers/applications', 'page')
+        return { success: true, error: null }
 
     } catch (error) {
         console.log("Error accepting Application " + error)
@@ -190,15 +191,15 @@ export const cancleApplication = async (prevState: unknown, { id, userType }: { 
             console.log(res)
         }
 
-        const resData: Promise<{ success: boolean, data?: Application, error: string | null }> = res.json()
+        const resData: Promise<{ success: boolean, error: string | null }> = res.json()
         const data = await resData
 
         if (!data.success) {
             return { success: false, error: data.error }
         }
-        console.log(data.data)
 
-        return { success: true, data: data.data, error: null }
+        revalidatePath(`/${userType === "manager" ? 'managers' : 'tenants'}/applications`, 'page')
+        return { success: true, error: null }
 
     } catch (error) {
         console.log("Error cancling Application " + error)
@@ -207,4 +208,187 @@ export const cancleApplication = async (prevState: unknown, { id, userType }: { 
 }
 
 
+export const closeApplication = async (prevState: unknown, id: string) => {
+    try {
+        const cookieStore = await cookies();
+        const token = cookieStore.get('session-token');
 
+        const res = await fetch(`${process.env.API_BASE_URL}/applications/close`, {
+            method: "PUT",
+            headers: {
+                'Authorization': `Bearer ${token?.value}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ id })
+        })
+
+        if (res.status !== 201) {
+            console.log(res)
+        }
+
+        const resData: Promise<{ success: boolean, error: string | null }> = res.json()
+        const data = await resData
+
+        if (!data.success) {
+            return { success: false, error: data.error }
+        }
+
+        revalidatePath('/managers/applications', 'page')
+        return { success: true, error: null }
+
+    } catch (error) {
+        console.log("Error closing Application " + error)
+        return { success: false, error: "Server error closing Application: Try again" }
+    }
+}
+
+
+export const getApplication = async (id: string) => {
+    try {
+        const cookieStore = await cookies();
+        const token = cookieStore.get('session-token');
+
+        const res = await fetch(`${process.env.API_BASE_URL}/applications/${id}`, {
+            headers: {
+                'Authorization': `Bearer ${token?.value}`,
+                'Content-Type': 'application/json'
+            },
+        })
+
+        if (res.status !== 201) {
+            console.log(res)
+        }
+
+        const resData: Promise<{ success: boolean, data: Application, error: string | null }> = res.json()
+        const data = await resData
+
+        if (!data.success) {
+            return { success: false, error: data.error }
+        }
+
+        // revalidatePath('/managers/applications', 'page')
+        return { success: true, data: data.data, error: null }
+
+    } catch (error) {
+        console.log("Error closing Application " + error)
+        return { success: false, error: "Server error closing Application: Try again" }
+    }
+}
+
+
+export const editApplication = async (prevState: unknown, formData: FormData) => {
+    try {
+        const id = formData.get("id")
+        const formValues = {
+            name: formData.get("name"),
+            email: formData.get("email"),
+            phoneNumber: formData.get("phone"),
+        }
+
+        const validatedData = await applicationValidation.parseAsync(formValues)
+
+        const cookieStore = await cookies();
+        const token = cookieStore.get('session-token');
+
+        const res = await fetch(`${process.env.API_BASE_URL}/applications/edit/${id}`, {
+            method: "PUT",
+            headers: {
+                'Authorization': `Bearer ${token?.value}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(validatedData)
+        })
+
+        if (res.status !== 201) {
+            console.log(res)
+        }
+
+        const resData: Promise<{ success: boolean, error: string | null }> = res.json()
+        const data = await resData
+
+        if (!data.success) {
+            return { success: false, error: data.error }
+        }
+        return { success: true, error: null }
+
+    } catch (error) {
+        if (error instanceof z.ZodError) {
+            const fieldErrors = error.flatten().fieldErrors
+            return { success: false, error: null, fieldErrors }
+        }
+        else {
+            console.log("Error editing Application " + error)
+            return { success: false, error: "Server error editing Application: Try again", fieldErrors: null }
+        }
+    }
+}
+
+
+export const deleteMultipleApplication = async (prevState: unknown, ids: []) => {
+    try {
+        const cookieStore = await cookies();
+        const token = cookieStore.get('session-token');
+
+        const res = await fetch(`${process.env.API_BASE_URL}/applications/delete-multiple`, {
+            method: "POST",
+            headers: {
+                'Authorization': `Bearer ${token?.value}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ ids })
+        })
+
+        if (res.status !== 201) {
+            console.log(res)
+        }
+
+        const resData: Promise<{ success: boolean, error: string | null }> = res.json()
+        const data = await resData
+
+        if (!data.success) {
+            return { success: false, error: data.error }
+        }
+        revalidatePath('/tenants/applications', 'page')
+
+        return { success: true, error: null }
+
+    } catch (error) {
+        console.log("Error Deleting Application " + error)
+        return { success: false, error: "Server error Deleting Application: Try again" }
+    }
+}
+
+
+export const declineMultipleApplication = async (prevState: unknown, ids: []) => {
+    try {
+        const cookieStore = await cookies();
+        const token = cookieStore.get('session-token');
+
+        const res = await fetch(`${process.env.API_BASE_URL}/applications/decline-multiple`, {
+            method: "POST",
+            headers: {
+                'Authorization': `Bearer ${token?.value}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ ids })
+        })
+
+        if (res.status !== 201) {
+            console.log(res)
+        }
+
+        const resData: Promise<{ success: boolean, error: string | null }> = res.json()
+        const data = await resData
+
+        if (!data.success) {
+            return { success: false, error: data.error }
+        }
+
+        revalidatePath('/managers/applications', 'page')
+        return { success: true, error: null }
+
+    } catch (error) {
+        console.log("Error Deleting Application " + error)
+        return { success: false, error: "Server error Deleting Application: Try again" }
+    }
+}

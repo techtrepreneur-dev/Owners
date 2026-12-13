@@ -2,9 +2,8 @@
 import { cookies } from 'next/headers';
 import { ArrowLeft, CheckCircle, Grid2X2Icon } from "lucide-react";
 import Link from 'next/link';
-import { json } from 'zod';
 
-export default async function SuccessPage({ searchParams }: PageProps) {
+export default async function SuccessPage() {
 
   const cookieStore = await cookies();
   const prevUrl = cookieStore.get('prev-url');

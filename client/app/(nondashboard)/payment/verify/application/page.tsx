@@ -30,7 +30,7 @@ export default async function SuccessPage({ searchParams }: PageProps) {
         const cookieStore = await cookies();
         const formValues = cookieStore.get('app-formvalues');
 
-        const update = await updatePaymentStatus(reference)
+        const update = await updatePaymentStatus(reference, paymentData.data.status)
         const app = await saveApplication(JSON.parse(formValues?.value || ""))
 
         if (!update.success) {

@@ -124,15 +124,40 @@ export const updateUserValidation = z
     })
 
 
-const imageSchema = z
-    .instanceof(File)
-    .refine((file) => file.size <= 5 * 1024 * 1024, {
-        message: "Each file must not exceed 5MB",
-    })
-    .refine(
-        (file) => ["image/jpeg", "image/png", "image/gif"].includes(file.type),
-        { message: "Only JPEG, PNG, or GIF files are allowed" }
-    );
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_VIDEO_SIZE = 200 * 1024 * 1024; // 200MB (adjust as needed)
+
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif"];
+const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
+
+const imageItemSchema = z.object({
+    file: z
+        .instanceof(File)
+        .refine((file) => file.size <= MAX_IMAGE_SIZE, {
+            message: "Each image must not exceed 5MB",
+        })
+        .refine((file) => ALLOWED_IMAGE_TYPES.includes(file.type), {
+            message: "Only JPEG, PNG, or GIF files are allowed",
+        }),
+    mediaType: z.literal("image"),
+});
+
+const videoItemSchema = z.object({
+    file: z
+        .instanceof(File)
+        .refine((file) => file.size <= MAX_VIDEO_SIZE, {
+            message: "Each video must not exceed 200MB",
+        })
+        .refine((file) => ALLOWED_VIDEO_TYPES.includes(file.type), {
+            message: "Only MP4, MOV, or WebM video files are allowed",
+        }),
+    mediaType: z.literal("video"),
+});
+
+export const mediaItemSchema = z.discriminatedUnion("mediaType", [
+    imageItemSchema
+    // videoItemSchema,
+]);
 
 export const propertyValidation = z.object({
     name: z.string().min(1, "Name is required"),
@@ -141,10 +166,10 @@ export const propertyValidation = z.object({
     otherFees: z.coerce.number().min(100, { message: "Value should not be less that 100 Naira" }).int(),
     applicationFee: z.coerce.number().min(50, { message: "Value should not be less that 50 Naira" }).int(),
 
-    photoUrls: z
-        .array(imageSchema)
-        .min(1, { message: "Atleast one image is required" })
-        .max(10, { message: "You cannot upload more than 10 images" }),
+    // photoUrls: z
+    //     .array(mediaItemSchema)
+    //     .min(1, { message: "At least one image or video is required" })
+    //     .max(10, { message: "You cannot upload more than 10 images or videos" }),
     amenities: z.array(z.string()).optional(),
     highlights: z.array(z.string()).optional(),
     beds: z.coerce.number().min(0).max(10).int().optional(),

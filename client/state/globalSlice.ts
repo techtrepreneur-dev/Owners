@@ -24,6 +24,7 @@ export interface AuthUser {
 interface InitialStateTypes {
   filters: FiltersState;
   isFiltersFullOpen: boolean;
+  toggleInfo: boolean;
   viewMode: "grid" | "list";
   authUser: AuthUser
 }
@@ -41,6 +42,7 @@ export const initialState: InitialStateTypes = {
     coordinates: [3.9470, 7.3775],
   },
   isFiltersFullOpen: false,
+  toggleInfo: true,
   viewMode: "grid",
   authUser: {
     email: "",
@@ -62,6 +64,9 @@ export const globalSlice = createSlice({
     toggleFiltersFullOpen: (state) => {
       state.isFiltersFullOpen = !state.isFiltersFullOpen;
     },
+    toggleInfo: (state) => {
+      state.toggleInfo = !state.toggleInfo;
+    },
     setViewMode: (state, action: PayloadAction<"grid" | "list">) => {
       state.viewMode = action.payload;
     },
@@ -71,7 +76,7 @@ export const globalSlice = createSlice({
   },
 });
 
-export const { setFilters, toggleFiltersFullOpen, setViewMode, setAuthUser } =
+export const { setFilters, toggleFiltersFullOpen, setViewMode, setAuthUser, toggleInfo } =
   globalSlice.actions;
 
 export default globalSlice.reducer;

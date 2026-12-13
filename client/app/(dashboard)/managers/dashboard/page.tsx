@@ -30,7 +30,6 @@ const page = async () => {
         day: getDayCategory(app.applicationDate),
     }));
 
-    console.log(newApplications)
 
     return (
         <div className="dashboard-container">

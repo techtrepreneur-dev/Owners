@@ -21,6 +21,7 @@ const Listings = () => {
     const [tenant, setTenant] = useState(null)
     const [isLoading, setIsLoading] = useState(false)
     const [action, setAction] = useState(false)
+
     useEffect(() => {
         const getAuth = async () => {
             try {
@@ -46,7 +47,6 @@ const Listings = () => {
                 setTenant(null)
             }
         };
-
         getTenantUser();
     }, [authUser])
 

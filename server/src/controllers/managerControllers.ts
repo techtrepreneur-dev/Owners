@@ -50,7 +50,7 @@ export const getManagerProperties = async (
 
         const id = req.userId
         const properties = await prisma.property.findMany({
-            where: { managerId: id },
+            where: { managerId: id, deleteStatus: false },
             include: {
                 location: true,
             },

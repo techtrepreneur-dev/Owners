@@ -27,11 +27,11 @@ export const updatePaymentStatus = async (
     res: Response
 ): Promise<void> => {
     try {
-        const data = req.body;
+        const { reference, status } = req.body;
 
         const payment = await prisma.payment.update({
-            where: { reference: data.reference },
-            data: { paymentStatus: "Paid" }
+            where: { reference: reference },
+            data: { paymentStatus: status !== "success" ? "Failed" : "Paid" }
         });
 
         res.status(201).json({ success: true, error: null });

@@ -30,9 +30,7 @@ const ContactWidget = ({ propertyId }: { propertyId: number }) => {
                     </div>
                     <div>
                         <p>Contact This Property</p>
-                        <div className="text-lg font-bold text-primary-800">
-                            (424) 340-5574
-                        </div>
+
                     </div>
                 </div>
                 <Button
@@ -44,9 +42,8 @@ const ContactWidget = ({ propertyId }: { propertyId: number }) => {
 
                 <hr className="my-4" />
                 <div className="text-sm">
-                    <div className="text-primary-600 mb-1">Language: English, Bahasa.</div>
                     <div className="text-primary-600">
-                        Open by appointment on Monday - Sunday
+                        Note: An application fee of #50 is to be paid before application can be submitted.
                     </div>
                 </div>
             </div>

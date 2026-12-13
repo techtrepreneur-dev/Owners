@@ -46,11 +46,13 @@ enum ApplicationStatus {
   Pending
   Denied
   Approved
+  Closed
 }
 
 enum PaymentStatus {
   Pending
   Paid
+  Failed
 }
 
 model Property {
@@ -61,9 +63,9 @@ model Property {
   otherFees         Float
   totalFee          Float
   applicationFee    Float
-  photoUrls         String[]
-  amenities         Amenity[]
-  highlights        Highlight[]
+  mediaUrls         String    @default("")
+  amenities         Amenity[]    
+  highlights        Highlight[]  
   isPetsAllowed     Boolean      @default(false)
   isParkingIncluded Boolean      @default(false)
   beds              Int
@@ -73,11 +75,12 @@ model Property {
   postedDate        DateTime     @default(now())
   averageRating     Float?       @default(0)
   numberOfReviews   Int?         @default(0)
-
-  publishStatus     Boolean      @default(false)
-  activeStatus      Boolean      @default(false)
+  
+  availStatus       Boolean      @default(true)
+  publishStatus     Boolean      @default(true) 
+  activeStatus      Boolean      @default(true)
+  pendingStatus     Boolean      @default(true)
   deleteStatus      Boolean      @default(false)
-
   locationId        Int
   managerId         Int  
 

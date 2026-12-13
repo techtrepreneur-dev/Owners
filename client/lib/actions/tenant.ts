@@ -99,7 +99,7 @@ export async function removeFavourite(prevState, idsObj) {
         if (!data.success) {
             return { success: false, data: null, error: data.error }
         }
-
+        revalidatePath('/tenants/favorites', 'page')
         return { success: true, data: data.data, error: null }
 
     } catch (error) {

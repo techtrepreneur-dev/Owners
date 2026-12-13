@@ -116,6 +116,10 @@ export const getProperties = async (
             );
         }
 
+        whereConditions.push(
+            Prisma.sql`p."publishStatus" = true AND p."activeStatus" = true AND p."pendingStatus" = false AND p."deleteStatus" = false`
+        );
+
         const completeQuery = Prisma.sql`
           SELECT 
             p.*,
@@ -157,7 +161,12 @@ export const getProperty = async (
             where: { id: Number(id) },
             include: {
                 location: true,
-            },
+                applications: {
+                    orderBy: {
+                        createdAt: 'asc', // or 'asc' for ascending
+                    },
+                },
+            }
         });
 
         if (property) {
@@ -197,6 +206,7 @@ export const createProperty = async (
         const {
             name,
             description,
+            mediaUrls,
             pricePerMonth,
             otherFees,
             totalFee,
@@ -214,27 +224,10 @@ export const createProperty = async (
             state,
             country,
             postalCode,
+            activeStatus,
             managerId
         } = req.body;
 
-
-        // const photoUrls = await Promise.all(
-        //     files.map(async (file) => {
-        //         const uploadParams = {
-        //             Bucket: process.env.S3_BUCKET_NAME!,
-        //             Key: `properties/${Date.now()}-${file.originalname}`,
-        //             Body: file.buffer,
-        //             ContentType: file.mimetype,
-        //         };
-
-        //         const uploadResult = await new Upload({
-        //             client: s3Client,
-        //             params: uploadParams,
-        //         }).done();
-
-        //         return uploadResult.Location;
-        //     })
-        // );
 
         const geocodingUrl = `https://nominatim.openstreetmap.org/search?${new URLSearchParams(
             {
@@ -249,7 +242,7 @@ export const createProperty = async (
             },
         });
 
-        console.log(geocodingResponse.data)
+
         const [longitude, latitude] =
             geocodingResponse.data[0]?.lon && geocodingResponse.data[0]?.lat
                 ? [
@@ -270,10 +263,10 @@ export const createProperty = async (
             data: {
                 name,
                 description,
-                // photoUrls,
+                mediaUrls,
                 propertyType,
-                amenities: typeof amenities === "string" ? JSON.parse(amenities) as Amenity[] : [],
-                highlights: typeof highlights === "string" ? JSON.parse(highlights) as Highlight[] : [],
+                amenities: amenities.length > 0 ? amenities as Amenity[] : [],
+                highlights: highlights.length > 0 ? highlights as Highlight[] : [],
                 isPetsAllowed: isPetsAllowed === "true",
                 isParkingIncluded: isParkingIncluded === "true",
                 pricePerMonth: parseFloat(pricePerMonth),
@@ -283,12 +276,11 @@ export const createProperty = async (
                 beds: parseInt(beds),
                 baths: parseFloat(baths),
                 squareFeet: parseInt(squareFeet),
-
+                activeStatus: activeStatus === "true",
                 location: {
                     connect: { id: location?.id || 0 }
                 },
 
-                // Use connect for manager too
                 manager: {
                     connect: { id: parseInt(managerId) }
                 },
@@ -305,5 +297,178 @@ export const createProperty = async (
         res
             .status(500)
             .json({ success: false, error: "Error creating property" });
+    }
+};
+
+export const updateProperty = async (
+    req: Request,
+    res: Response
+): Promise<void> => {
+    try {
+        const { id } = req.params
+        const {
+            name,
+            description,
+            mediaUrls,
+            pricePerMonth,
+            otherFees,
+            totalFee,
+            applicationFee,
+            isPetsAllowed,
+            isParkingIncluded,
+            propertyType,
+            amenities,
+            highlights,
+            beds,
+            baths,
+            squareFeet,
+            address,
+            city,
+            state,
+            country,
+            postalCode,
+            activeStatus,
+            managerId
+        } = req.body;
+
+
+
+        const geocodingUrl = `https://nominatim.openstreetmap.org/search?${new URLSearchParams(
+            {
+                q: `${city}, ${postalCode}, ${country}`, // Combined string
+                format: "json",
+                limit: "1",
+            }
+        ).toString()}`;
+        const geocodingResponse = await axios.get(geocodingUrl, {
+            headers: {
+                "User-Agent": "RealEstateApp/1.0 (tik.eskanor@gmail.com)",
+            },
+        });
+
+
+        const [longitude, latitude] =
+            geocodingResponse.data[0]?.lon && geocodingResponse.data[0]?.lat
+                ? [
+                    parseFloat(geocodingResponse.data[0]?.lon),
+                    parseFloat(geocodingResponse.data[0]?.lat),
+                ]
+                : [0, 0];
+
+        // create location
+        const [location] = await prisma.$queryRaw<Location[]>`
+          INSERT INTO "Location" (address, city, state, country, "postalCode", coordinates)
+          VALUES (${address}, ${city}, ${state}, ${country}, ${postalCode}, ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326))
+          RETURNING id, address, city, state, country, "postalCode", ST_AsText(coordinates) as coordinates;
+        `;
+
+        // create property
+        const property = await prisma.property.update({
+            where: { id: Number(id), managerId: Number(managerId) },
+            data: {
+                name,
+                description,
+                mediaUrls,
+                propertyType,
+                amenities: amenities.length > 0 ? amenities as Amenity[] : [],
+                highlights: highlights.length > 0 ? highlights as Highlight[] : [],
+                isPetsAllowed: isPetsAllowed === "true",
+                isParkingIncluded: isParkingIncluded === "true",
+                pricePerMonth: parseFloat(pricePerMonth),
+                otherFees: parseFloat(otherFees),
+                totalFee: parseFloat(totalFee),
+                applicationFee: parseFloat(applicationFee),
+                beds: parseInt(beds),
+                baths: parseFloat(baths),
+                squareFeet: parseInt(squareFeet),
+                activeStatus: activeStatus === "true",
+                location: {
+                    connect: { id: location?.id || 0 }
+                },
+
+            },
+            include: {
+                location: true,
+            },
+        });
+
+        res.status(201).json({ success: true, data: property, error: null })
+    } catch (err: any) {
+        console.log(err.message)
+        res
+            .status(500)
+            .json({ success: false, error: "Error updating property" });
+    }
+};
+
+export const updatePropertyImageRecord = async (
+    req: Request,
+    res: Response
+): Promise<void> => {
+    try {
+        const id = req.params.id;
+        const media = req.body;
+
+        let result = await prisma.property.update({
+            where: { id: Number(id) },
+            data: { mediaUrls: JSON.stringify(media) }
+        })
+
+        if (!result) {
+            res.status(500)
+                .json({ success: false, error: "Failed to update image record" });
+        }
+
+        res.status(201).json({ success: true, error: null });
+
+    } catch (error: any) {
+        console.log(error.message)
+        res
+            .status(500)
+            .json({ success: false, error: "Something went wrong with server. Try again" });
+    }
+};
+
+export const updatePropertyStatus = async (
+    req: Request,
+    res: Response
+): Promise<void> => {
+    try {
+        const id = req.params.id;
+
+        let result = await prisma.property.update({
+            where: { id: Number(id) },
+            data: { pendingStatus: false }
+        })
+
+        res.status(201).json({ success: true, error: null });
+
+    } catch (error: any) {
+        console.log(error.message)
+        res
+            .status(500)
+            .json({ success: false, error: "Something went wrong with server. Try again" });
+    }
+};
+
+export const deleteProperty = async (
+    req: Request,
+    res: Response
+): Promise<void> => {
+    try {
+        const id = req.params.id;
+
+        let result = await prisma.property.update({
+            where: { id: Number(id) },
+            data: { deleteStatus: true }
+        })
+
+        res.status(200).json({ success: true, error: null });
+
+    } catch (error: any) {
+        console.log(error.message)
+        res
+            .status(500)
+            .json({ success: false, error: "Something went wrong with server. Try again" });
     }
 };

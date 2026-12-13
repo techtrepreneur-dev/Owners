@@ -5,6 +5,7 @@ import { getTenent } from "@/lib/actions/tenant";
 import { getAuthUser } from "@/lib/actions/user";
 
 import React from "react";
+import FavoriteListing from "./_components/FavoriteListing";
 
 const Favorites = async () => {
     const authUser = (await getAuthUser())?.data
@@ -27,17 +28,7 @@ const Favorites = async () => {
                 title="Favorited Properties"
                 subtitle="Browse and manage your saved property listings"
             />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {favoriteProperties?.map((property) => (
-                    <Card
-                        key={property.id}
-                        property={property}
-                        isFavorite={true}
-                        showFavoriteButton={false}
-                        propertyLink={`/tenants/residences/${property.id}`}
-                    />
-                ))}
-            </div>
+            <FavoriteListing properties={favoriteProperties} tenant={tenant} />
             {(!favoriteProperties || favoriteProperties.length === 0) && (
                 <p>You don&lsquo;t have any favorited properties</p>
             )}

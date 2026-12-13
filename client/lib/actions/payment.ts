@@ -1,6 +1,7 @@
 "use server"
 
 import { cookies } from 'next/headers';
+import { ActionState } from './property';
 
 export const savePayment = async (type, email, amount, ref, id) => {
     try {
@@ -39,7 +40,7 @@ export const savePayment = async (type, email, amount, ref, id) => {
 }
 
 
-export async function initializePaymentAction(email: string, amountInNaira: number) {
+export async function initializePaymentAction(user: string, email: string, amountInNaira: number) {
 
     // Multiply by 100 to convert to Kobo/Cents
     const amountInKobo = amountInNaira * 100;
@@ -55,7 +56,7 @@ export async function initializePaymentAction(email: string, amountInNaira: numb
             email,
             amount: amountInKobo,
             // Optional: Paystack redirects back here after successful payment
-            callback_url: "http://localhost:3000/payment/verify"
+            callback_url: `http://localhost:3000/payment/verify/${user === "tenant" ? "application" : "property"}`
 
         }),
     });
@@ -69,7 +70,7 @@ export async function initializePaymentAction(email: string, amountInNaira: numb
     return data
 }
 
-export const updatePaymentStatus = async (reference: string) => {
+export const updatePaymentStatus = async (reference: string, status: string) => {
     try {
         const cookieStore = await cookies();
         const token = cookieStore.get('session-token');
@@ -81,7 +82,7 @@ export const updatePaymentStatus = async (reference: string) => {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                reference
+                reference, status
             })
 
         })
@@ -97,5 +98,43 @@ export const updatePaymentStatus = async (reference: string) => {
     } catch (error) {
         console.log("Error updating status " + error)
         return { success: false, error: "Server error updating status: Try again" }
+    }
+}
+
+export const retryPayment = async (prevState: ActionState, { email, mId, pId }: { email: string, mId: string, pId }): Promise<ActionState> => {
+    try {
+        const cookieStore = await cookies();
+
+        const managerEmail = email
+        const managerId = mId
+        const propertyId = pId
+
+        // initialize the payment
+        const amount = 100
+        const payment = await initializePaymentAction("manager", managerEmail, amount)
+        if (!payment.status) {
+            return { success: false, error: "Payment initialization not successful. Property is in pending state" }
+        }
+
+        const paymentRes = await savePayment("property", managerEmail, 100, payment.data.reference, managerId)
+        if (!paymentRes.success) {
+            return { success: false, error: "Payment not saved. Property is in pending state" }
+        }
+
+        // Set cookie options
+        cookieStore.set({
+            name: 'paymentDetails',
+            value: JSON.stringify({ propertyId: propertyId, ref: payment.data.reference }) || "",
+            httpOnly: true,
+            secure: false, // Use secure cookies in production
+            maxAge: 60 * 60 * 1 * 1, // 1 hr
+            path: '/',
+            sameSite: 'lax',
+        })
+        return { success: true, email: managerEmail, amount: amount, ref: payment.data.reference, error: null }
+
+    } catch (error) {
+        console.log(error)
+        return { success: false, error: "Something went wrong, try again" }
     }
 }

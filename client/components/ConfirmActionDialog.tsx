@@ -33,7 +33,7 @@ export function ConfirmActionDialog({ state, text, action }) {
                         onClick={() => action()}
                         className="px-3 py-1.5 border-2 border-primary-300 rounded text-xs cursor-pointer">Yes</button>
                     <button
-                        onClick={() => state.action(false)}
+                        onClick={() => state.action({ open: false, type: "" })}
                         className="px-3 py-1.5 border-2 border-primary-300 rounded text-xs cursor-pointer">No</button> </div>
             </DialogContent>
         </Dialog>

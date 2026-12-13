@@ -1,6 +1,12 @@
-import { Bath, Bed, Heart, House, Star } from "lucide-react";
+import { Bath, Bed, Heart, House, InfoIcon, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+
+import {
+    HoverCard,
+    HoverCardContent,
+    HoverCardTrigger,
+} from "@/components/ui/hover-card"
 
 const CardCompact = ({
     property,
@@ -15,7 +21,7 @@ const CardCompact = ({
     //   );
 
     return (
-        <div className="bg-white rounded-xl overflow-hidden shadow-lg w-full flex h-40 mb-5">
+        <div className={`${property.availStatus ? "bg-white" : "bg-orange-200"} rounded-xl overflow-hidden shadow-lg w-full flex h-40 mb-5`}>
             <div className="relative w-1/3">
                 <Image
                     src="/placeholder.jpg"
@@ -25,6 +31,17 @@ const CardCompact = ({
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 // onError={() => setImgSrc("/placeholder.jpg")}
                 />
+                {!property.availStatus &&
+                    <HoverCard openDelay={10} closeDelay={100}>
+                        <HoverCardTrigger asChild>
+                            <div className="absolute top-2.5 left-2 cursor-pointer p-1.5 rounded-full bg-orange-200 text-primary-500"><InfoIcon size={16} /></div>
+                        </HoverCardTrigger>
+                        <HoverCardContent className="flex w-64 flex-col gap-0.5 bg-white p-2.5 border-primary-300">
+                            <span className="font-semibold inline text-primary-700  text-xs rounded mb-0.5">Engaged</span>
+                            <div className="text-xs">This means the agent has started accepting applications for this property.</div>
+                            <div className="text-xs mt-0.5">Chances of getting it is 50/50.</div>
+                        </HoverCardContent>
+                    </HoverCard>}
                 <div className="absolute bottom-2 left-2 flex gap-1 flex-col">
                     {1 && (
                         <span className="bg-white/80 text-black text-xs font-semibold px-2 py-1 rounded-full w-fit">

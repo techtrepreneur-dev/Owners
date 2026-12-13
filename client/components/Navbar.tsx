@@ -2,12 +2,12 @@
 import { NAVBAR_HEIGHT } from "@/lib/constants";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useEffect } from "react";
+import React, { useEffect, } from "react";
 import { Button } from "./ui/button";
 
 import { usePathname, useRouter } from "next/navigation";
 
-import { Bell, MessageCircle, Plus, Search, User2Icon } from "lucide-react";
+import { Bell, Info, MessageCircle, Plus, Search, User2Icon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,14 +17,17 @@ import {
 } from "./ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { SidebarTrigger } from "./ui/sidebar";
-import { useAppDispatch } from "@/state/store";
-import { initialState, setAuthUser } from "@/state/globalSlice";
+import { useAppDispatch, useAppSelector } from "@/state/store";
+import { initialState, setAuthUser, toggleInfo } from "@/state/globalSlice";
+import { Switch } from "./ui/switch";
+import { toast } from "sonner";
 
 const Navbar = ({ authUser }) => {
   const router = useRouter();
   const pathname = usePathname();
 
   const dispatch = useAppDispatch()
+  const isToggleInfo = useAppSelector((state) => state.global.toggleInfo);
 
   const isDashboardPage =
     pathname.includes("/managers") || pathname.includes("/tenants");
@@ -41,6 +44,10 @@ const Navbar = ({ authUser }) => {
       dispatch(setAuthUser(initialState.authUser))
     }
   }, [authUser, dispatch])
+
+  useEffect(() => {
+    toast.success(`Info guide ${isToggleInfo ? "On" : "off"} `)
+  }, [isToggleInfo])
 
   return (
     <div
@@ -110,9 +117,6 @@ const Navbar = ({ authUser }) => {
                       <Image src="/profile.png" alt="" width={1000} height={1000} className="w-10" />
                     </AvatarFallback>
                   </Avatar>
-                  <p className="text-primary-200 hidden md:block">
-                    {authUser?.firstName}
-                  </p>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="bg-white border border-primary-200 text-primary-700">
                   <DropdownMenuItem
@@ -129,6 +133,19 @@ const Navbar = ({ authUser }) => {
                     Go to Dashboard
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="bg-primary-200" />
+                  <DropdownMenuItem
+                    className="flex justify-between items-center cursor-pointer hover:bg-primary-700! hover:text-primary-100!"
+                    onClick={() => dispatch(toggleInfo())
+                    }
+                  >
+                    <span className="flex gap-1 items-center"><Info /> Info </span>
+
+                    <Switch
+                      checked={isToggleInfo}
+                      // onCheckedChange={() => dispatch(toggleInfo())}
+                      className="cursor-pointer bg-primary-300 data-[state=unchecked]:bg-primary-300 data-[state=checked]:bg-secondary-800" />
+
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     className="cursor-pointer hover:bg-primary-700! hover:text-primary-100!"
                     onClick={() =>
@@ -171,7 +188,7 @@ const Navbar = ({ authUser }) => {
           )}
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 
