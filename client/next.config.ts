@@ -1,17 +1,8 @@
 import type { NextConfig } from 'next'
 
+// The frontend is a client of the Express API (NEXT_PUBLIC_API_BASE_URL): no server actions,
+// no API routes, no secrets here.
 const nextConfig: NextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  experimental: {
-    serverActions: {
-      bodySizeLimit: '20mb',
-    },
-  },
   images: {
     minimumCacheTTL: 86400, // 24 hours
     remotePatterns: [
@@ -28,9 +19,10 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
       {
+        // R2 public bucket (NEXT_PUBLIC_R2_PUBLIC_URL)
         protocol: "https",
-        hostname: "pub-752b7e1c8ade4c42b32384a8b58eae09.r2.dev",
-        pathname: "/images/**",
+        hostname: "*.r2.dev",
+        pathname: "/**",
       }
     ],
   },
