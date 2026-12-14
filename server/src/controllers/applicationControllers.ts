@@ -1,351 +1,207 @@
 import type { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
-const prisma = new PrismaClient();
+import { MAX_APPROVED_APPLICATIONS } from "../constants.js";
+import { createError, prisma, type Tx } from "../utils.js";
 
-export const listApplications = async (
-    req: Request,
-    res: Response
-): Promise<void> => {
-    try {
-        const { userId, userType } = req.query;
+// A tenant applies by paying the application fee (see paymentController.ts, which creates the
+// application once Paystack confirms the payment). The property's manager then approves,
+// declines or closes it.
 
-        let whereClause = {};
+// Applications the signed-in user may see: a tenant's own, or those on a manager's properties.
+const mine = (req: Request): Prisma.ApplicationWhereInput =>
+    req.role === "tenant" ? { tenantId: req.userId } : { property: { managerId: req.userId } };
 
-        if (userId && userType) {
-            if (userType === "tenant") {
-                whereClause = { tenantId: String(userId) };
-            } else if (userType === "manager") {
-                whereClause = {
-                    property: {
-                        managerId: String(userId),
-                    },
-                };
-            }
-        }
+const withDetails = {
+    property: { include: { location: true, manager: true } },
+    tenant: true,
+} satisfies Prisma.ApplicationInclude;
 
-        const applications = await prisma.application.findMany({
-            where: whereClause,
-            include: {
-                property: {
-                    include: {
-                        location: true,
-                        manager: true,
-                    },
-                },
-                tenant: true,
-            },
-        });
+// An approved or closed application means the property is taken; otherwise it's available again.
+export async function refreshAvailability(tx: Tx, propertyId: number) {
+    const taken = await tx.application.count({
+        where: { propertyId, status: { in: ["Approved", "Closed"] } },
+    });
+    await tx.property.update({ where: { id: propertyId }, data: { availStatus: taken === 0 } });
+}
 
-        res.status(200).json({ success: true, data: applications, error: null });
+// Locks the property row until the transaction ends, so two approvals at the same moment
+// can't both pass the "2 approved" check.
+async function lockProperty(tx: Tx, propertyId: number) {
+    await tx.$queryRaw`SELECT id FROM "Property" WHERE id = ${propertyId} FOR UPDATE`;
+}
 
-    } catch (error: any) {
-        res.status(500)
-            .json({ success: false, error: "Error retrieving applications" });
+// An application on one of the signed-in manager's properties, or 404.
+async function findManagersApplication(tx: Tx, req: Request, id: number) {
+    const application = await tx.application.findFirst({
+        where: { id, property: { managerId: req.userId } },
+    });
+    if (!application) throw createError(404, "Application not found");
+    return application;
+}
+
+// GET /applications/:id/:type (id = the signed-in user's id, type = their role)
+export const listApplications = async (req: Request, res: Response) => {
+    if (Number(req.params.id) !== req.userId || req.params.type !== req.role) {
+        res.status(403).json({ success: false, error: "You can only see your own applications" });
+        return;
     }
+
+    const applications = await prisma.application.findMany({
+        where: mine(req),
+        include: withDetails,
+        orderBy: { createdAt: "desc" },
+    });
+
+    res.status(200).json({ success: true, data: applications, error: null });
 };
 
-export const createApplication = async (
-    req: Request,
-    res: Response
-): Promise<void> => {
-    try {
-        const {
-            status,
-            propertyId,
-            tenantId,
-            name,
-            email,
-            phoneNumber,
-            message,
-        } = req.body;
+// GET /applications/:id
+export const getApplication = async (req: Request, res: Response) => {
+    const application = await prisma.application.findFirst({
+        where: { id: Number(req.params.id), ...mine(req) },
+        include: withDetails,
+    });
 
-        const property = await prisma.property.findUnique({
-            where: { id: Number(propertyId) }
+    if (!application) {
+        res.status(404).json({ success: false, data: null, error: "Application not found" });
+        return;
+    }
+    res.status(200).json({ success: true, data: application, error: null });
+};
+
+// PUT /applications/approve { id } (manager). At most MAX_APPROVED_APPLICATIONS per property.
+export const approveApplication = async (req: Request, res: Response) => {
+    const id = Number(req.body.id);
+
+    const application = await prisma.$transaction(async (tx) => {
+        const found = await findManagersApplication(tx, req, id);
+        if (found.status === "Closed") throw createError(409, "This application is already closed");
+        if (found.status === "Approved") return found;
+
+        await lockProperty(tx, found.propertyId);
+        const approvedCount = await tx.application.count({
+            where: { propertyId: found.propertyId, status: "Approved" },
         });
+        if (approvedCount >= MAX_APPROVED_APPLICATIONS) {
+            throw createError(409, `Can only approve ${MAX_APPROVED_APPLICATIONS} applications for 1 property at a time`);
+        }
 
-        if (!property) {
-            res.status(404).json({ success: false, error: "Property not found" });
+        const approved = await tx.application.update({ where: { id }, data: { status: "Approved" } });
+        await tx.property.update({ where: { id: found.propertyId }, data: { availStatus: false } });
+        return approved;
+    });
+
+    res.status(201).json({ success: true, data: application, error: null });
+};
+
+// PUT /applications/close { id } (manager): the deal is done. Every other open application
+// for the property is declined.
+export const closeApplication = async (req: Request, res: Response) => {
+    const id = Number(req.body.id);
+
+    await prisma.$transaction(async (tx) => {
+        const found = await findManagersApplication(tx, req, id);
+        await lockProperty(tx, found.propertyId);
+
+        await tx.application.update({ where: { id }, data: { status: "Closed" } });
+        await tx.application.updateMany({
+            where: { propertyId: found.propertyId, id: { not: id }, status: { in: ["Pending", "Approved"] } },
+            data: { status: "Denied" },
+        });
+        await tx.property.update({ where: { id: found.propertyId }, data: { availStatus: false } });
+
+        // uncomment when admin dashboard is ready
+        // await tx.property.update({ where: { id: found.propertyId }, data: { publishStatus: false } });
+    });
+
+    res.status(201).json({ success: true, error: null });
+};
+
+// PUT /applications/edit/:id { name?, email?, phoneNumber?, message? } (the tenant who applied)
+export const editApplication = async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    const { name, email, phoneNumber, message } = req.body;
+
+    const found = await prisma.application.findFirst({ where: { id, tenantId: req.userId } });
+    if (!found) {
+        res.status(404).json({ success: false, error: "Application not found" });
+        return;
+    }
+
+    const application = await prisma.application.update({
+        where: { id },
+        data: { name, email, phoneNumber, message },
+    });
+    res.status(201).json({ success: true, data: application, error: null });
+};
+
+// POST /applications/cancle { id }
+//   tenant: deletes their application
+//   manager: declines it (the property becomes available again if nothing else is approved or closed)
+export const cancleApplication = async (req: Request, res: Response) => {
+    const id = Number(req.body.id);
+
+    if (req.role === "tenant") {
+        const { count } = await prisma.application.deleteMany({ where: { id, tenantId: req.userId } });
+        if (count === 0) {
+            res.status(404).json({ success: false, error: "Application not found" });
             return;
         }
-
-        // Then create application with lease connection
-        const application = await prisma.application.create({
-            data: {
-                applicationDate: new Date(),
-                status,
-                name,
-                email,
-                phoneNumber,
-                message,
-                property: {
-                    connect: { id: Number(propertyId) },
-                },
-                tenant: {
-                    connect: { id: Number(tenantId) },
-                }
-
-            },
-            include: {
-                property: true,
-                tenant: true
-            },
-        });
-
         res.status(201).json({ success: true, error: null });
-
-    } catch (error: any) {
-        console.log(error.message)
-        res
-            .status(500)
-            .json({ success: false, error: "Something went wrong with server. Try again" });
+        return;
     }
+
+    await prisma.$transaction(async (tx) => {
+        const found = await findManagersApplication(tx, req, id);
+        await lockProperty(tx, found.propertyId);
+        await tx.application.update({ where: { id }, data: { status: "Denied" } });
+        await refreshAvailability(tx, found.propertyId);
+    });
+
+    res.status(201).json({ success: true, error: null });
 };
 
-export const approveApplication = async (
-    req: Request,
-    res: Response
-): Promise<void> => {
-    try {
-        const { id, propertyId } = req.body;
+// POST /applications/delete-multiple { ids }: a tenant's own applications, or applications
+// on a manager's properties. Ids that aren't the user's are skipped.
+export const deleteMultipleApplications = async (req: Request, res: Response) => {
+    const ids: number[] = req.body.ids;
 
-        const property = await prisma.property.findUnique({
-            where: {
-                id: Number(propertyId),
-            },
-            select: {
-                _count: {
-                    select: {
-                        applications: {
-                            where: {
-                                status: 'Approved',
-                            },
-                        },
-                    },
-                },
-            },
+    const deleted = await prisma.$transaction(async (tx) => {
+        const applications = await tx.application.findMany({
+            where: { id: { in: ids }, ...mine(req) },
+            select: { id: true, propertyId: true },
         });
+        await tx.application.deleteMany({ where: { id: { in: applications.map((a) => a.id) } } });
 
-        // Returns: { _count: { applications: 3 } }
-        const approvedCount = property?._count.applications;
-
-        if (approvedCount < 2) {
-            let application = await prisma.application.update({
-                where: { id: Number(id) },
-                data: { status: "Approved" }
-            });
-
-            await prisma.property.update({
-                where: { id: Number(propertyId) },
-                data: { availStatus: false }
-            });
-
-            res.status(201).json({ success: true, data: application, error: null });
-        } else {
-            res.status(203).json({ success: false, error: "Can only approve 2 applications for 1 property at a time" });
+        for (const propertyId of new Set(applications.map((a) => a.propertyId))) {
+            await refreshAvailability(tx, propertyId);
         }
+        return applications.length;
+    });
 
-
-    } catch (error: any) {
-        console.log(error.message)
-        res
-            .status(500)
-            .json({ success: false, error: "Something went wrong with server. Try again" });
-    }
+    res.status(201).json({ success: true, data: { count: deleted }, error: null });
 };
 
-export const cancleApplication = async (
-    req: Request,
-    res: Response
-): Promise<void> => {
-    try {
-        const { id, userType } = req.body;
-        let result;
-        if (userType === 'tenant') {
+// POST /applications/decline-multiple { ids } (manager): declines applications on their properties.
+export const declineMultipleApplications = async (req: Request, res: Response) => {
+    const ids: number[] = req.body.ids;
 
-            result = await prisma.application.delete({
-                where: { id: Number(id) }
-            });
-        } else {
-            result = await prisma.application.update({
-                where: { id: Number(id) },
-                data: { status: "Denied" }
-            })
-            const property = await prisma.property.findUnique({
-                where: {
-                    id: Number(result.propertyId),
-                },
-                select: {
-                    _count: {
-                        select: {
-                            applications: {
-                                where: {
-                                    status: 'Approved',
-                                },
-                            },
-                        },
-                    },
-                },
-            });
-
-            // Returns: { _count: { applications: 3 } }
-            const approvedCount = property?._count.applications;
-
-            if (approvedCount == 0) {
-                await prisma.property.update({
-                    where: { id: result.propertyId },
-                    data: { availStatus: true }
-                })
-            }
-        }
-
-        res.status(201).json({ success: true, error: null });
-
-    } catch (error: any) {
-        console.log(error.message)
-        res
-            .status(500)
-            .json({ success: false, error: "Something went wrong with server. Try again" });
-    }
-};
-
-export const closeApplication = async (
-    req: Request,
-    res: Response
-): Promise<void> => {
-    try {
-        const { id } = req.body;
-
-        let result = await prisma.application.update({
-            where: { id: Number(id) },
-            data: { status: "Closed" }
-        })
-
-        if (result) {
-            await prisma.application.updateMany({
-                where: {
-                    propertyId: result.propertyId,
-                    status: {
-                        in: ["Pending", "Approved"]
-                    }
-                },
-                data: {
-                    status: "Denied"
-                }
-            });
-
-            // uncoment when admin dashboard is ready
-            // await prisma.property.update({
-            //     where: {
-            //         id: result.propertyId,
-            //     },
-            //     data: {
-            //         publishStatus: false
-            //     }
-            // });
-
-            res.status(201).json({ success: true, error: null });
-        }
-
-
-    } catch (error: any) {
-        console.log(error.message)
-        res
-            .status(500)
-            .json({ success: false, error: "Something went wrong with server. Try again" });
-    }
-};
-
-export const getApplication = async (
-    req: Request,
-    res: Response
-): Promise<void> => {
-    try {
-        const { id } = req.params;
-
-        let result = await prisma.application.findUnique({
-            where: { id: Number(id) }
-        })
-        res.status(201).json({ success: true, data: result, error: null });
-
-    } catch (error: any) {
-        console.log(error.message)
-        res
-            .status(500)
-            .json({ success: false, error: "Something went wrong with server. Try again" });
-    }
-};
-
-export const editApplication = async (
-    req: Request,
-    res: Response
-): Promise<void> => {
-    try {
-        const { id } = req.params;
-        const data = req.body;
-
-        const application = await prisma.application.update({
-            where: { id: Number(id) },
-            data: data
+    const declined = await prisma.$transaction(async (tx) => {
+        const applications = await tx.application.findMany({
+            where: { id: { in: ids }, property: { managerId: req.userId }, status: { not: "Closed" } },
+            select: { id: true, propertyId: true },
+        });
+        await tx.application.updateMany({
+            where: { id: { in: applications.map((a) => a.id) } },
+            data: { status: "Denied" },
         });
 
-        res.status(201).json({ success: true, error: null });
+        for (const propertyId of new Set(applications.map((a) => a.propertyId))) {
+            await refreshAvailability(tx, propertyId);
+        }
+        return applications.length;
+    });
 
-    } catch (error: any) {
-        console.log(error.message)
-        res
-            .status(500)
-            .json({ success: false, error: "Something went wrong with server. Try again" });
-    }
-};
-
-export const deleteMultipleApplications = async (
-    req: Request,
-    res: Response
-): Promise<void> => {
-    try {
-        const { ids } = req.body;
-
-        const result = await prisma.application.deleteMany({
-            where: {
-                id: {
-                    in: ids, // Pass an array of IDs (e.g., [1, 2, 3] or ['uuid-1', 'uuid-2'])
-                },
-            },
-        });
-        res.status(201).json({ success: true, error: null });
-
-    } catch (error: any) {
-        console.log(error.message)
-        res
-            .status(500)
-            .json({ success: false, error: "Something went wrong with server. Try again" });
-    }
-};
-
-
-
-export const declineMultipleApplications = async (
-    req: Request,
-    res: Response
-): Promise<void> => {
-    try {
-        const { ids } = req.body;
-
-        const result = await prisma.application.updateMany({
-            where: {
-                id: {
-                    in: ids, // Pass an array of IDs (e.g., [1, 2, 3] or ['uuid-1', 'uuid-2'])
-                },
-            },
-            data: { status: "Denied" }
-        })
-        res.status(201).json({ success: true, error: null });
-
-    } catch (error: any) {
-        console.log(error.message)
-        res
-            .status(500)
-            .json({ success: false, error: "Something went wrong with server. Try again" });
-    }
+    res.status(201).json({ success: true, data: { count: declined }, error: null });
 };

@@ -1,0 +1,352 @@
+"use client"
+import { Check, CheckCheckIcon, Clock, Loader2, Mail, MapPin, PhoneCall, StarIcon, UserCircle, XCircle } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import React, { useState } from "react";
+import { ConfirmActionDialog } from "./ConfirmActionDialog";
+import InfoBox from "./InfoBox";
+import useApproveApplication from "@/hooks/applications/useApproveApplication";
+import useCancelApplication from "@/hooks/applications/useCancelApplication";
+import useCloseApplication from "@/hooks/applications/useCloseApplication";
+import { dateFormater, resolveMediaUrl } from "@/lib/utils";
+import { useInfoGuideStore } from "@/store/ui/useInfoGuideStore";
+import { parseMedia } from "@/utils/helpers/media";
+import type { applicationDetailResponseType, Role } from "@/utils/types";
+
+type ApplicationCardProps = {
+    application: applicationDetailResponseType;
+    userType: Role;
+    children?: React.ReactNode;
+};
+
+const ApplicationCard = ({
+    application,
+    userType,
+    children,
+}: ApplicationCardProps) => {
+
+    const { mutate: approveApplication, isPending } = useApproveApplication()
+    // tenant: deletes the application; manager: declines it
+    const { mutate: cancelApplication, isPending: isCanclePending } = useCancelApplication()
+    const { mutate: closeApplication, isPending: isClosePending } = useCloseApplication()
+    const [dialogOpen, setDialogOpen] = useState({ open: false, type: "" })
+
+    const isToggleInfo = useInfoGuideStore((s) => s.isInfoOn);
+
+    const cover = parseMedia(application.property.mediaUrls).find((item) => item.mediaType === "image")
+    const [imgSrc, setImgSrc] = useState(resolveMediaUrl(cover?.key) || "/placeholder.jpg");
+
+    const contactPerson =
+        userType === "manager" ? application.tenant : application.property.manager;
+
+    const dateTime = dateFormater(application.createdAt)
+
+    const acceptApplication = (applicationId: number) => approveApplication(applicationId)
+
+    const cancleApp = (applicationId: number) => {
+        cancelApplication(applicationId)
+        setDialogOpen({ open: false, type: "" })
+    }
+
+    const closeApp = (applicationId: number) => {
+        closeApplication(applicationId)
+        setDialogOpen({ open: false, type: "" })
+    }
+
+    return (
+        <div className="border border-primary-200 rounded-xl overflow-hidden shadow-sm bg-white mb-5 sand-500">
+            <div className="flex flex-col lg:flex-row justify-between items-start px-6 md:px-7 py-6 gap-6 lg:gap-8">
+                {/* Property Info Section */}
+                <div className="w-full lg:basis-[40%]">
+                    <div className="my-2 flex md:hidden justify-end md:justify-start">
+                        <div className="text-xs inline-block rounded bg-primary-100 border border-primary-200 p-1">{dateTime}</div>
+                    </div>
+                    <div className="flex flex-col lg:flex-row gap-5 w-full lg:w-auto">
+                        <Image
+                            src={imgSrc}
+                            alt={application.property.name}
+                            width={200}
+                            height={150}
+                            className="rounded-xl object-cover w-full lg:w-[200px] h-[150px]"
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            onError={() => setImgSrc("/placeholder.jpg")}
+                        />
+                        <div className="flex flex-col">
+                            <div>
+                                <div className="hidden my-2 md:flex justify-end md:justify-start">
+                                    <div className="text-xs inline-block rounded bg-primary-100 border border-primary-200 p-1">{dateTime}</div>
+                                </div>
+                                <h2 className="text-xl font-bold my-2">
+                                    <Link
+                                        href={`/search/${application.property.id}`}
+                                        className="hover:text-secondary-800"
+                                    >
+                                        {application.property.name}
+                                    </Link>
+                                </h2>
+                                <div className="flex items-center mb-2 text-sm">
+                                    <MapPin className="w-5 h-5 mr-1" />
+                                    <span>{`${application.property.location.city}, ${application.property.location.country} `}</span>
+                                </div>
+
+                                {/* status and button */}
+                                {userType === "tenant" && (
+                                    <div className="flex gap-5 items-center mt-4">
+                                        {application.status === "Approved" &&
+                                            <div>
+                                                <div>
+                                                    {isToggleInfo && <InfoBox title="Application Approved" paragraph1="Agent has approved your application. You can now make contact" />}
+                                                    <span className={`px-2 py-1 bg-green-600 border-green-600 border-2 flex gap-1 items-center text-white rounded text-xs`}>
+                                                        {application.status} <Check size={15} />
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                        }
+                                        {application.status === "Pending" &&
+                                            <div>
+                                                {isToggleInfo && <InfoBox title="Application Pending" paragraph1="Agent has not approved your application yet. Wait for approval or cancle application." />}
+                                                <span className={`px-2 py-1 bg-blue-400 border-blue-400 border-2 flex gap-1 items-center text-white rounded text-xs`}>
+                                                    {application.status} <Clock size={13} />
+                                                </span>
+                                            </div>
+                                        }
+                                        {application.status === "Denied" &&
+                                            <div>
+                                                {isToggleInfo && <InfoBox title="Application Denied" paragraph1="Agent did not approve/has denied your application." />}
+                                                <span className={`px-2 py-1 bg-red-400 border-red-400 border-2 flex gap-1 items-center text-white rounded text-xs`}>
+                                                    {application.status} <XCircle size={13} />
+                                                </span>
+                                            </div>
+
+                                        }
+
+                                        {(application.status === "Pending" || application.status === "Approved") &&
+                                            <div>
+                                                {isToggleInfo && <InfoBox title="Cancle Application" paragraph1="Will remove application from your applications list permanently, and agent will no longer be able to view it." />}
+                                                <button
+                                                    onClick={() => setDialogOpen({ open: true, type: "cancle" })}
+                                                    className={`px-2 py-1 border-2 border-red-400 text-red-500 flex gap-1 cursor-pointer items-center rounded text-xs`}
+                                                >
+                                                    Cancle {isCanclePending ? <Loader2 size={14} className="transform animate-spin" /> : <XCircle size={12} />}
+                                                </button>
+                                            </div>
+
+                                        }
+                                        {(dialogOpen.open && dialogOpen.type === "cancle") && <ConfirmActionDialog
+                                            state={{ open: dialogOpen.open, action: setDialogOpen }}
+                                            text={{ header: "Cancle Application", description: "Cancling application will delete it and agent will no longer be able to view it." }}
+                                            action={() => cancleApp(application.id)} />}
+
+                                        {application.status === "Denied" &&
+                                            <div>
+                                                {isToggleInfo && <InfoBox title="Delete Application" paragraph1="Delete application to remove it permanently from your application list" />}
+                                                <button
+                                                    onClick={() => cancleApp(application.id)}
+                                                    className={`px-2 py-1 border-2  border-primary-300  bg-primary-300 flex gap-1 cursor-pointer items-center rounded text-xs`}
+                                                >
+                                                    Delete {isCanclePending ? <Loader2 size={14} className="transform animate-spin" /> : ""}
+                                                </button>
+                                            </div>
+
+                                        }
+
+                                        {application.status === "Closed" &&
+                                            <div>
+                                                <button className={`px-1 py-0.5 bg-secondary-800 border-primary-200 border-2 flex gap-1 items-center text-white rounded text-[10px]`}>
+                                                    {application.status} <CheckCheckIcon size={13} />
+                                                </button>
+                                                <div className="text-xs mt-1">
+                                                    You&apos;re the new temporary owner of this property
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Divider - visible only on desktop */}
+                {/* <div className="hidden lg:block border-[0.5px] self-center border-primary-200 h-40" /> */}
+
+                <div className="w-full lg:basis-[23%] md:border-l md:border-r border-primary-200 self-stretch md:px-3">
+                    <div className="mt-3">
+                        <div className="text-lg font-semibold flex justify-between gap-2 items-center">
+                            <div className="flex items-center"><Image src={"/naira-800.png"} width={1000} height={1000} className="w-5" alt="" />Fees </div>
+                        </div>
+                        <hr className="mt-1 text-primary-200" />
+                    </div>
+                    <div className="font-semibold mt-3 md:mt-5 flex items-center">
+                        <Image src="/naira-gray.png" alt="" width={1000} height={1000} className="w-4 h-4" />
+                        <div className="text-primary-600">{application.property.pricePerMonth}{" "}<span className="text-sm font-normal"> / month</span></div>
+                    </div>
+                    <div className="text-lg font-semibold flex items-center text-primary-600">
+                        <Image src="/naira-gray.png" alt="" width={1000} height={1000} className="w-4 h-4" />
+                        <div>{application.property.totalFee}{" "}<span className="text-sm font-normal">/ Total</span></div>
+                    </div>
+                </div>
+
+                {/* Divider - visible only on desktop */}
+                {/* <div className="hidden lg:block border-[0.5px] self-center border-primary-200 h-40" /> */}
+
+                {/* Contact Person Section */}
+                <div className="flex flex-col justify-start gap-5 w-full lg:basis-3/12 lg:h-48 ">
+                    <div className="mt-3">
+                        <div className="text-lg font-semibold flex justify-between gap-2 items-center">
+                            <div className="flex gap-2 items-center text-sm"><UserCircle className="text-primary-500" /> {userType === "manager" ? "Tenant" : "Agent Contact"} </div>
+                            {userType === "manager" &&
+                                <div
+                                    className="flex items-center bg-primary-100 gap-1 text-primary-600 py-0.5 px-1.5 rounded border text-[10px] border-primary-200">
+                                    {application.status}
+                                    {application.status === "Approved" && <Check size={15} />}
+                                    {application.status === "Pending" && <Clock size={13} />}
+                                    {application.status === "Closed" && <CheckCheckIcon size={13} />}
+                                </div>}
+                        </div>
+                        <hr className="mt-1 text-primary-200" />
+                    </div>
+                    <div className="flex gap-4">
+                        {userType === "tenant" &&
+                            <>
+                                {(application.status === "Pending" || application.status === "Denied") ? (
+                                    <>
+                                        <div>
+                                            <UserCircle className="text-secondary-800" />
+                                        </div>
+                                        <div className="flex flex-col gap-2">
+                                            <div className="font-medium text-sm">
+                                                Agent contact will be available when your application is approved
+                                            </div>
+                                        </div>
+                                    </>) : (
+                                    <>
+                                        <div>
+                                            <Image
+                                                src="/landing-i1.png"
+                                                alt={contactPerson.firstName}
+                                                width={40}
+                                                height={40}
+                                                className="rounded-full border-3 border-secondary-800 mr-2 min-w-[45px] min-h-[45px]"
+                                            />
+                                        </div>
+                                        <div className="flex flex-col gap-2">
+                                            <div className="font-semibold">{contactPerson.firstName} {contactPerson.lastName}</div>
+                                            <div className="text-sm flex items-center text-primary-600">
+                                                <PhoneCall className="w-5 h-5 mr-2" />
+                                                {contactPerson.phone}
+                                            </div>
+                                            <div className="text-sm flex items-center text-primary-600">
+                                                <Mail className="w-5 h-5 mr-2" />
+                                                {contactPerson.email}
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+                            </>
+                        }
+                        {userType === "manager" && (
+                            <>
+                                <div>
+                                    <Image
+                                        src="/landing-i1.png"
+                                        alt={contactPerson.firstName}
+                                        width={40}
+                                        height={40}
+                                        className="rounded-full border-3 border-secondary-800 mr-2 min-w-[45px] min-h-[45px]"
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <div className="font-semibold">{application.name}</div>
+                                    {application.status === "Approved" &&
+                                        <div>
+                                            <div className="text-sm flex items-center mb-2 text-primary-600">
+                                                <PhoneCall className="w-5 h-5 mr-2" />
+                                                {application.phoneNumber}
+                                            </div>
+                                            <div className="text-sm flex items-center text-primary-600">
+                                                <Mail className="w-5 h-5 mr-2" />
+                                                {application.email}
+                                            </div>
+                                        </div>
+                                    }
+                                    {application.status === "Pending" && <div className="font-medium text-sm">
+                                        Accept this application to see its contact info
+                                    </div>
+                                    }
+
+                                    {application.status === "Closed" &&
+                                        <div className="font-medium text-sm flex gap-2 items-center">
+                                            <div className="p-1.5 b bg-secondary-800  text-white rounded-full border-2 border-primary-100"><StarIcon size={17} /></div>  New temporary owner of property
+                                        </div>
+                                    }
+                                </div>
+                            </>
+                        )}
+                    </div>
+
+                    {/*buttons */}
+                    {userType === "manager" && (
+                        <div className="flex gap-5 items-center mt-1 mb-3">
+                            {(application.status !== "Approved" && application.status !== "Closed") && (
+                                <div>
+                                    {isToggleInfo && <InfoBox title="Pending Application" paragraph1="Accept application to see tenent contacts. Tenant will also be notified of you decision." />}
+                                    <button
+                                        onClick={() => acceptApplication(application.id)}
+                                        className={`px-2 py-1 bg-secondary-800 cursor-pointer border-2 border-secondary-800 flex gap-1 items-center text-white rounded text-xs`}
+                                    >
+                                        Accept {isPending ? <Loader2 className="transform animate-spin" size={13} /> : <Clock size={13} />}
+                                    </button>
+                                </div>
+                            )}
+
+                            {application.status === "Approved" && (
+                                <>
+                                    <div>
+                                        {isToggleInfo && <InfoBox title="Close Listing" paragraph1="Click this only if you have finalized the deal with tenant." paragraph2="This will remove your property from the market list and decline all other pending or previously approved applications for this property" />}
+                                        <button
+                                            onClick={() => setDialogOpen({ open: true, type: "close" })}
+                                            className={`px-2  py-1 bg-primary-700 cursor-pointer border-2 border-secondary-800 flex gap-1 items-center text-white rounded text-xs`}>
+                                            Close  {isClosePending ? <Loader2 className="transform animate-spin" size={13} /> : <CheckCheckIcon size={13} />}
+                                        </button>
+                                    </div>
+
+                                    {(dialogOpen.open && dialogOpen.type === "close") && <ConfirmActionDialog
+                                        state={{ open: dialogOpen.open, action: setDialogOpen }}
+                                        text={{ header: "Close Application", description: "Closing application will remove your property from the market listing and decline other Pending/Approved applications for this property" }}
+                                        action={() => closeApp(application.id)} />}
+                                </>
+                            )}
+
+                            {application.status !== "Closed" && (
+                                <>
+                                    <div>
+                                        {isToggleInfo && <InfoBox title="Decline Application" paragraph1="Click this to remove this application permanently from your application list." paragraph2="Tenent will also be notified of your decision." />}
+                                        <button
+                                            onClick={() => setDialogOpen({ open: true, type: "decline" })}
+                                            className={`px-2 py-1 border-2 border-red-400 text-red-500 flex gap-1 cursor-pointer items-center rounded text-xs`}>
+                                            Deline {isCanclePending ? <Loader2 className="transform animate-spin" size={13} /> : <XCircle size={12} />}
+                                        </button>
+                                    </div>
+
+                                    {(dialogOpen.open && dialogOpen.type === "decline") && <ConfirmActionDialog
+                                        state={{ open: dialogOpen.open, action: setDialogOpen }}
+                                        text={{ header: "Decline Application", description: "Decling application will remove it from your list permanently." }}
+                                        action={() => cancleApp(application.id)} />}
+                                </>)
+                            }
+
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {userType === "tenant" && <hr className="mb-4 text-primary-300" />}
+            {children}
+        </div >
+    );
+};
+
+export default ApplicationCard;
+
