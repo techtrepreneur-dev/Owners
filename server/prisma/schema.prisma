@@ -163,6 +163,11 @@ model Payment {
   reference     String @unique
   paymentStatus PaymentStatus
   userId     Int
+  // the property paid for (listing fee) or applied to (application fee)
+  propertyId Int?
+  // application fee: the application form, saved until Paystack confirms the payment
+  metadata   Json?
+  paidAt     DateTime?
   createdAt DateTime @default(now())
 }
 
@@ -172,5 +177,7 @@ model VerificationCode {
   email     String @unique
   token     String
   expiresAt DateTime
+  // wrong guesses so far; the token is thrown away after 5
+  attempts  Int    @default(0)
   createdAt DateTime @default(now())
 }
