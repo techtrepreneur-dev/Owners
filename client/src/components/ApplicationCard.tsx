@@ -54,12 +54,12 @@ const ApplicationCard = ({
     }
 
     return (
-        <div className="border border-primary-200 rounded-xl overflow-hidden shadow-sm bg-white mb-5 sand-500">
+        <div className="mb-5 overflow-hidden rounded-2xl border bg-white">
             <div className="flex flex-col lg:flex-row justify-between items-start px-6 md:px-7 py-6 gap-6 lg:gap-8">
                 {/* Property Info Section */}
                 <div className="w-full lg:basis-[40%]">
                     <div className="my-2 flex md:hidden justify-end md:justify-start">
-                        <div className="text-xs inline-block rounded bg-primary-100 border border-primary-200 p-1">{dateTime}</div>
+                        <div className="inline-block rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold text-primary-600">{dateTime}</div>
                     </div>
                     <div className="flex flex-col lg:flex-row gap-5 w-full lg:w-auto">
                         <Image
@@ -67,19 +67,19 @@ const ApplicationCard = ({
                             alt={application.property.name}
                             width={200}
                             height={150}
-                            className="rounded-xl object-cover w-full lg:w-[200px] h-[150px]"
+                            className="rounded-xl object-cover w-full lg:w-50 h-37.5"
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                             onError={() => setImgSrc("/placeholder.jpg")}
                         />
                         <div className="flex flex-col">
                             <div>
                                 <div className="hidden my-2 md:flex justify-end md:justify-start">
-                                    <div className="text-xs inline-block rounded bg-primary-100 border border-primary-200 p-1">{dateTime}</div>
+                                    <div className="inline-block rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold text-primary-600">{dateTime}</div>
                                 </div>
                                 <h2 className="text-xl font-bold my-2">
                                     <Link
                                         href={`/search/${application.property.id}`}
-                                        className="hover:text-secondary-800"
+                                        className="underline-offset-4 hover:underline"
                                     >
                                         {application.property.name}
                                     </Link>
@@ -96,7 +96,7 @@ const ApplicationCard = ({
                                             <div>
                                                 <div>
                                                     {isToggleInfo && <InfoBox title="Application Approved" paragraph1="Agent has approved your application. You can now make contact" />}
-                                                    <span className={`px-2 py-1 bg-green-600 border-green-600 border-2 flex gap-1 items-center text-white rounded text-xs`}>
+                                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-green-100 text-green-800`}>
                                                         {application.status} <Check size={15} />
                                                     </span>
                                                 </div>
@@ -105,8 +105,8 @@ const ApplicationCard = ({
                                         }
                                         {application.status === "Pending" &&
                                             <div>
-                                                {isToggleInfo && <InfoBox title="Application Pending" paragraph1="Agent has not approved your application yet. Wait for approval or cancle application." />}
-                                                <span className={`px-2 py-1 bg-blue-400 border-blue-400 border-2 flex gap-1 items-center text-white rounded text-xs`}>
+                                                {isToggleInfo && <InfoBox title="Application Pending" paragraph1="Agent has not approved your application yet. Wait for approval or cancel application." />}
+                                                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-secondary-800/25 text-primary-800`}>
                                                     {application.status} <Clock size={13} />
                                                 </span>
                                             </div>
@@ -114,7 +114,7 @@ const ApplicationCard = ({
                                         {application.status === "Denied" &&
                                             <div>
                                                 {isToggleInfo && <InfoBox title="Application Denied" paragraph1="Agent did not approve/has denied your application." />}
-                                                <span className={`px-2 py-1 bg-red-400 border-red-400 border-2 flex gap-1 items-center text-white rounded text-xs`}>
+                                                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-red-100 text-red-700`}>
                                                     {application.status} <XCircle size={13} />
                                                 </span>
                                             </div>
@@ -123,19 +123,19 @@ const ApplicationCard = ({
 
                                         {(application.status === "Pending" || application.status === "Approved") &&
                                             <div>
-                                                {isToggleInfo && <InfoBox title="Cancle Application" paragraph1="Will remove application from your applications list permanently, and agent will no longer be able to view it." />}
+                                                {isToggleInfo && <InfoBox title="Cancel Application" paragraph1="Will remove application from your applications list permanently, and agent will no longer be able to view it." />}
                                                 <button
                                                     onClick={() => setDialogOpen({ open: true, type: "cancle" })}
-                                                    className={`px-2 py-1 border-2 border-red-400 text-red-500 flex gap-1 cursor-pointer items-center rounded text-xs`}
+                                                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold border border-red-300 text-red-600 transition-colors hover:bg-red-50`}
                                                 >
-                                                    Cancle {isCanclePending ? <Loader2 size={14} className="transform animate-spin" /> : <XCircle size={12} />}
+                                                    Cancel {isCanclePending ? <Loader2 size={14} className="transform animate-spin" /> : <XCircle size={12} />}
                                                 </button>
                                             </div>
 
                                         }
                                         {(dialogOpen.open && dialogOpen.type === "cancle") && <ConfirmActionDialog
                                             state={{ open: dialogOpen.open, action: setDialogOpen }}
-                                            text={{ header: "Cancle Application", description: "Cancling application will delete it and agent will no longer be able to view it." }}
+                                            text={{ header: "Cancel Application", description: "Cancelling application will delete it and agent will no longer be able to view it." }}
                                             action={() => cancleApp(application.id)} />}
 
                                         {application.status === "Denied" &&
@@ -143,7 +143,7 @@ const ApplicationCard = ({
                                                 {isToggleInfo && <InfoBox title="Delete Application" paragraph1="Delete application to remove it permanently from your application list" />}
                                                 <button
                                                     onClick={() => cancleApp(application.id)}
-                                                    className={`px-2 py-1 border-2  border-primary-300  bg-primary-300 flex gap-1 cursor-pointer items-center rounded text-xs`}
+                                                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-primary-200 transition-colors hover:bg-primary-300`}
                                                 >
                                                     Delete {isCanclePending ? <Loader2 size={14} className="transform animate-spin" /> : ""}
                                                 </button>
@@ -153,7 +153,7 @@ const ApplicationCard = ({
 
                                         {application.status === "Closed" &&
                                             <div>
-                                                <button className={`px-1 py-0.5 bg-secondary-800 border-primary-200 border-2 flex gap-1 items-center text-white rounded text-[10px]`}>
+                                                <button className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-secondary-800 text-primary-800`}>
                                                     {application.status} <CheckCheckIcon size={13} />
                                                 </button>
                                                 <div className="text-xs mt-1">
@@ -173,18 +173,16 @@ const ApplicationCard = ({
 
                 <div className="w-full lg:basis-[23%] md:border-l md:border-r border-primary-200 self-stretch md:px-3">
                     <div className="mt-3">
-                        <div className="text-lg font-semibold flex justify-between gap-2 items-center">
-                            <div className="flex items-center"><Image src={"/naira-800.png"} width={1000} height={1000} className="w-5" alt="" />Fees </div>
+                        <div className="text-sm font-semibold flex min-h-6 justify-between gap-2 items-center">
+                            <div>Fees</div>
                         </div>
-                        <hr className="mt-1 text-primary-200" />
+                        <hr className="mt-2 border-border" />
                     </div>
                     <div className="font-semibold mt-3 md:mt-5 flex items-center">
-                        <Image src="/naira-gray.png" alt="" width={1000} height={1000} className="w-4 h-4" />
-                        <div className="text-primary-600">{application.property.pricePerMonth}{" "}<span className="text-sm font-normal"> / month</span></div>
+                        <div className="text-primary-600">₦{application.property.pricePerMonth.toLocaleString()}{" "}<span className="text-sm font-normal"> / month</span></div>
                     </div>
                     <div className="text-lg font-semibold flex items-center text-primary-600">
-                        <Image src="/naira-gray.png" alt="" width={1000} height={1000} className="w-4 h-4" />
-                        <div>{application.property.totalFee}{" "}<span className="text-sm font-normal">/ Total</span></div>
+                        <div>₦{application.property.totalFee.toLocaleString()}{" "}<span className="text-sm font-normal">/ Total</span></div>
                     </div>
                 </div>
 
@@ -198,14 +196,14 @@ const ApplicationCard = ({
                             <div className="flex gap-2 items-center text-sm"><UserCircle className="text-primary-500" /> {userType === "manager" ? "Tenant" : "Agent Contact"} </div>
                             {userType === "manager" &&
                                 <div
-                                    className="flex items-center bg-primary-100 gap-1 text-primary-600 py-0.5 px-1.5 rounded border text-[10px] border-primary-200">
+                                    className="flex items-center gap-1 rounded-full bg-primary-100 px-2.5 py-1 text-xs font-bold text-primary-600">
                                     {application.status}
                                     {application.status === "Approved" && <Check size={15} />}
                                     {application.status === "Pending" && <Clock size={13} />}
                                     {application.status === "Closed" && <CheckCheckIcon size={13} />}
                                 </div>}
                         </div>
-                        <hr className="mt-1 text-primary-200" />
+                        <hr className="mt-2 border-border" />
                     </div>
                     <div className="flex gap-4">
                         {userType === "tenant" &&
@@ -223,13 +221,9 @@ const ApplicationCard = ({
                                     </>) : (
                                     <>
                                         <div>
-                                            <Image
-                                                src="/landing-i1.png"
-                                                alt={contactPerson.firstName}
-                                                width={40}
-                                                height={40}
-                                                className="rounded-full border-3 border-secondary-800 mr-2 min-w-[45px] min-h-[45px]"
-                                            />
+                                            <span aria-hidden className="flex size-11 items-center justify-center rounded-full bg-secondary-800 text-sm font-bold text-primary-800">
+                                                {`${contactPerson.firstName[0] ?? ""}${contactPerson.lastName[0] ?? ""}`.toUpperCase()}
+                                            </span>
                                         </div>
                                         <div className="flex flex-col gap-2">
                                             <div className="font-semibold">{contactPerson.firstName} {contactPerson.lastName}</div>
@@ -249,13 +243,9 @@ const ApplicationCard = ({
                         {userType === "manager" && (
                             <>
                                 <div>
-                                    <Image
-                                        src="/landing-i1.png"
-                                        alt={contactPerson.firstName}
-                                        width={40}
-                                        height={40}
-                                        className="rounded-full border-3 border-secondary-800 mr-2 min-w-[45px] min-h-[45px]"
-                                    />
+                                    <span aria-hidden className="flex size-11 items-center justify-center rounded-full bg-secondary-800 text-sm font-bold text-primary-800">
+                                                {`${contactPerson.firstName[0] ?? ""}${contactPerson.lastName[0] ?? ""}`.toUpperCase()}
+                                            </span>
                                 </div>
                                 <div className="flex flex-col gap-2">
                                     <div className="font-semibold">{application.name}</div>
@@ -278,7 +268,7 @@ const ApplicationCard = ({
 
                                     {application.status === "Closed" &&
                                         <div className="font-medium text-sm flex gap-2 items-center">
-                                            <div className="p-1.5 b bg-secondary-800  text-white rounded-full border-2 border-primary-100"><StarIcon size={17} /></div>  New temporary owner of property
+                                            <div className="rounded-full bg-secondary-800 p-1.5 text-primary-800"><StarIcon size={17} /></div>  New temporary owner of property
                                         </div>
                                     }
                                 </div>
@@ -291,10 +281,10 @@ const ApplicationCard = ({
                         <div className="flex gap-5 items-center mt-1 mb-3">
                             {(application.status !== "Approved" && application.status !== "Closed") && (
                                 <div>
-                                    {isToggleInfo && <InfoBox title="Pending Application" paragraph1="Accept application to see tenent contacts. Tenant will also be notified of you decision." />}
+                                    {isToggleInfo && <InfoBox title="Pending Application" paragraph1="Accept application to see tenant contacts. Tenant will also be notified of your decision." />}
                                     <button
                                         onClick={() => acceptApplication(application.id)}
-                                        className={`px-2 py-1 bg-secondary-800 cursor-pointer border-2 border-secondary-800 flex gap-1 items-center text-white rounded text-xs`}
+                                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-secondary-800 text-primary-800 transition-colors hover:bg-secondary-600`}
                                     >
                                         Accept {isPending ? <Loader2 className="transform animate-spin" size={13} /> : <Clock size={13} />}
                                     </button>
@@ -307,7 +297,7 @@ const ApplicationCard = ({
                                         {isToggleInfo && <InfoBox title="Close Listing" paragraph1="Click this only if you have finalized the deal with tenant." paragraph2="This will remove your property from the market list and decline all other pending or previously approved applications for this property" />}
                                         <button
                                             onClick={() => setDialogOpen({ open: true, type: "close" })}
-                                            className={`px-2  py-1 bg-primary-700 cursor-pointer border-2 border-secondary-800 flex gap-1 items-center text-white rounded text-xs`}>
+                                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-primary-700 text-white transition-colors hover:bg-primary-800`}>
                                             Close  {isClosePending ? <Loader2 className="transform animate-spin" size={13} /> : <CheckCheckIcon size={13} />}
                                         </button>
                                     </div>
@@ -322,17 +312,17 @@ const ApplicationCard = ({
                             {application.status !== "Closed" && (
                                 <>
                                     <div>
-                                        {isToggleInfo && <InfoBox title="Decline Application" paragraph1="Click this to remove this application permanently from your application list." paragraph2="Tenent will also be notified of your decision." />}
+                                        {isToggleInfo && <InfoBox title="Decline Application" paragraph1="Click this to remove this application permanently from your application list." paragraph2="Tenant will also be notified of your decision." />}
                                         <button
                                             onClick={() => setDialogOpen({ open: true, type: "decline" })}
-                                            className={`px-2 py-1 border-2 border-red-400 text-red-500 flex gap-1 cursor-pointer items-center rounded text-xs`}>
-                                            Deline {isCanclePending ? <Loader2 className="transform animate-spin" size={13} /> : <XCircle size={12} />}
+                                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold border border-red-300 text-red-600 transition-colors hover:bg-red-50`}>
+                                            Decline {isCanclePending ? <Loader2 className="transform animate-spin" size={13} /> : <XCircle size={12} />}
                                         </button>
                                     </div>
 
                                     {(dialogOpen.open && dialogOpen.type === "decline") && <ConfirmActionDialog
                                         state={{ open: dialogOpen.open, action: setDialogOpen }}
-                                        text={{ header: "Decline Application", description: "Decling application will remove it from your list permanently." }}
+                                        text={{ header: "Decline Application", description: "Declining application will remove it from your list permanently." }}
                                         action={() => cancleApp(application.id)} />}
                                 </>)
                             }

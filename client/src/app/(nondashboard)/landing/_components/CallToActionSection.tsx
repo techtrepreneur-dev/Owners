@@ -1,57 +1,23 @@
-"use client";
-
-import Image from "next/image";
-import React from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
+
+import Reveal from "./Reveal";
+import { Button } from "@/components/ui/button";
 
 const CallToActionSection = () => {
     return (
-        <div className="relative py-24">
-            <Image
-                src="/landing-call-to-action.jpg"
-                alt="Rentiful Search Section Background"
-                fill
-                className="object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-black opacity-55"></div>
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                transition={{ duration: 0.5 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="relative max-w-4xl xl:max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-12"
-            >
-                <div className="flex flex-col justify-between items-center">
-                    <div className="mb-6 md:mb-0 md:mr-10">
-                        <h2 className="text-2xl font-bold text-white">
-                            Find Your Dream Rental Property
-                        </h2>
-                    </div>
-                    <div>
-                        <p className="text-white mb-3">
-                            Discover a wide range of rental properties in your desired
-                            location.
-                        </p>
-                        <div className="flex justify-center  gap-4">
-                            <button
-                                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                                className="inline-block text-primary-700 bg-white rounded-lg px-6 py-3 font-semibold hover:bg-primary-500 hover:text-primary-50"
-                            >
-                                Search
-                            </button>
-                            <Link
-                                href="/signup"
-                                className="inline-block text-white bg-secondary-500 rounded-lg px-6 py-3 font-semibold hover:bg-secondary-600"
-                                scroll={false}
-                            >
-                                Sign Up
-                            </Link>
-                        </div>
-                    </div>
+        <section className="bg-secondary-800 px-5 py-20 text-primary-800 sm:px-8 lg:py-24">
+            <Reveal className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8">
+                <h2 className="max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-6xl">Your next front door starts here</h2>
+                <div className="flex flex-wrap gap-3">
+                    <Button asChild className="h-13 rounded-full bg-primary-800 px-8 text-base font-bold hover:bg-primary-700">
+                        <Link href="/search">Browse homes</Link>
+                    </Button>
+                    <Button asChild variant="outline" className="h-13 rounded-full border-primary-800 bg-transparent px-8 text-base font-bold shadow-none hover:bg-white/30">
+                        <Link href="/signup">Create an account</Link>
+                    </Button>
                 </div>
-            </motion.div>
-        </div>
+            </Reveal>
+        </section>
     );
 };
 

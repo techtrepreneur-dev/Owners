@@ -58,6 +58,8 @@ export default function PropertyList({ properties }: { properties: propertyRespo
 
     useEffect(() => {
         handleSearch()
+        // Re-run only when the search term changes; handleSearch is recreated every render.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchTerm])
 
 
@@ -79,19 +81,20 @@ export default function PropertyList({ properties }: { properties: propertyRespo
 
     return (
         <div>
-            <div className="flex items-center justify-between">
-                <div className="flex gap-4 items-center  my-3">
+            <div className="flex items-center justify-between gap-3">
+                <div className="my-3 flex min-w-0 flex-1 items-center gap-2">
                     {/* Search Bar */}
-                    <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <div className="relative w-full max-w-sm">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                             <FiSearch className="text-gray-400 h-4 w-4" />
                         </div>
                         <input
                             type="text"
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
-                            className="w-full bg-gray-50 pl-9 pr-4 py-2 rounded-md text-sm border border-gray-200 focus:outline-none focus:ring-1 focus:ring-red-500 focus:border-red-500"
-                            placeholder="Search activities..."
+                            className="h-11 w-full rounded-full border bg-white pr-10 pl-11 text-sm outline-none transition focus:border-primary-700 focus:ring-3 focus:ring-secondary-800/40"
+                            aria-label="Search your properties"
+                            placeholder="Search properties..."
                         />
                         {clearSearch && (
                             <div onClick={() => handleClearSearch()} className="absolute inset-y-0 right-0 cursor-pointer z-2 pr-3 flex items-center">
@@ -102,32 +105,29 @@ export default function PropertyList({ properties }: { properties: propertyRespo
 
                     {/* filter */}
                     <div className='relative'>
-                        <div onClick={() => setFilterModalOpen(!filterModalOpen)} className='cursor-pointer bg-primary-100 p-2 rounded border border-primary-200'>
-                            <FiSliders className="text-gray-500 h-4 w-4" />
-                        </div>
+                        <button type="button" aria-label="Filter properties" aria-expanded={filterModalOpen} onClick={() => setFilterModalOpen(!filterModalOpen)} className="flex size-11 items-center justify-center rounded-full border bg-white transition-colors hover:bg-primary-100">
+                            <FiSliders className="size-4" />
+                        </button>
                         {/* filter modal box */}
                         {filterModalOpen && (
-                            <div className="absolute top-12 right-0 z-10 w-60">
+                            <div className="absolute top-13 right-0 z-10 w-72">
                                 <div
-                                    className="bg-white rounded-lg shadow-lg p-3 border border-gray-100"
-                                    style={{ boxShadow: '0 4px 15px rgba(0,0,0,0.06)' }}>
+                                    className="rounded-2xl border bg-white p-4 shadow-lg">
 
-                                    <h2 className="text-sm font-semibold mb-2 border-b border-b-gray-300 pb-2">Filter Properties</h2>
+                                    <h2 className="mb-3 text-sm font-bold">Filter Properties</h2>
 
                                     {/* buttons */}
-                                    <div className="space-y-1">
+                                    <div className="space-y-2">
                                         <div className='flex gap-2'>
                                             <button
                                                 onClick={() => handleFilter("listed", false)}
-                                                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
-                                                bg-primary-50 ${filterOptions[0] === "listed" && "border-l-4 border-secondary-800"} text-primary-600  font-semibold`}>
+                                                className={`w-full rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${filterOptions[0] === "listed" ? "bg-primary-700 text-white" : "bg-primary-100 hover:bg-primary-200"}`}>
                                                 <span>Listed</span>
                                             </button>
 
                                             <button
                                                 onClick={() => handleFilter("pending", true)}
-                                                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
-                                                bg-primary-50 ${filterOptions[0] === "pending" && "border-l-4 border-secondary-800"} text-primary-600  font-semibold`}>
+                                                className={`w-full rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${filterOptions[0] === "pending" ? "bg-primary-700 text-white" : "bg-primary-100 hover:bg-primary-200"}`}>
                                                 <span>Pending</span>
                                             </button>
                                         </div>
@@ -135,15 +135,13 @@ export default function PropertyList({ properties }: { properties: propertyRespo
                                         <div className='flex gap-2'>
                                             <button
                                                 onClick={() => handleFilter("active", true)}
-                                                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
-                                                bg-primary-50 ${filterOptions[0] === "active" && "border-l-4 border-secondary-800"} text-primary-600  font-semibold`}>
+                                                className={`w-full rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${filterOptions[0] === "active" ? "bg-primary-700 text-white" : "bg-primary-100 hover:bg-primary-200"}`}>
                                                 <span>Active</span>
                                             </button>
 
                                             <button
                                                 onClick={() => handleFilter("inactive", false)}
-                                                className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-150 flex items-center
-                                                bg-primary-50 ${filterOptions[0] === "inactive" && "border-l-4 border-secondary-800"} text-primary-600  font-semibold`}>
+                                                className={`w-full rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${filterOptions[0] === "inactive" ? "bg-primary-700 text-white" : "bg-primary-100 hover:bg-primary-200"}`}>
                                                 <span>Inactive</span>
                                             </button>
                                         </div>
@@ -156,8 +154,8 @@ export default function PropertyList({ properties }: { properties: propertyRespo
                                             <div className='flex gap-3'>
                                                 {[1, 2, 3, 4, 5].map((val) => (
                                                     <div key={val} className='flex flex-col items-center'>
-                                                        <span className={`text-xs font-semibold ${(filterOptions[0] == "beds" && filterOptions[1] == val) && "text-secondary-700"}`}>{val}</span>
-                                                        <div><input onChange={e => handleFilter("beds", e.target.value)} type="radio" name='fil' value={val} checked={filterOptions[0] == "beds" && filterOptions[1] == val} /></div>
+                                                        <span className={`text-xs font-semibold ${(filterOptions[0] == "beds" && filterOptions[1] == val) && "font-bold"}`}>{val}</span>
+                                                        <div><input onChange={e => handleFilter("beds", e.target.value)} type="radio" name='fil' className="accent-primary-700" value={val} checked={filterOptions[0] == "beds" && filterOptions[1] == val} /></div>
                                                     </div>
                                                 ))}
 
@@ -172,8 +170,8 @@ export default function PropertyList({ properties }: { properties: propertyRespo
                                             <div className='flex gap-3'>
                                                 {["1", "2", "3", "4", "5"].map((val) => (
                                                     <div key={val} className='flex flex-col items-center'>
-                                                        <span className={`text-xs font-semibold ${(filterOptions[0] == "baths" && filterOptions[1] == val) && "text-secondary-700"}`}>{val}</span>
-                                                        <div><input onChange={e => handleFilter("baths", e.target.value)} type="radio" name='fil' value={val} checked={filterOptions[0] == "baths" && filterOptions[1] == val} /></div>
+                                                        <span className={`text-xs font-semibold ${(filterOptions[0] == "baths" && filterOptions[1] == val) && "font-bold"}`}>{val}</span>
+                                                        <div><input onChange={e => handleFilter("baths", e.target.value)} type="radio" name='fil' className="accent-primary-700" value={val} checked={filterOptions[0] == "baths" && filterOptions[1] == val} /></div>
                                                     </div>
                                                 ))}
 
@@ -185,14 +183,12 @@ export default function PropertyList({ properties }: { properties: propertyRespo
                                     <div className='flex gap-3 mt-4 justify-end'>
                                         <button
                                             onClick={() => handleFilter("", "")}
-                                            className="px-2 py-1 cursor-pointer text-xs rounded-md transition-colors duration-150 flex items-center
-                                                border-primary-400 text-primary-500 border">
+                                            className="rounded-full border px-4 py-1.5 text-xs font-bold transition-colors hover:bg-primary-100">
                                             Clear
                                         </button>
                                         <button
                                             onClick={() => setFilterModalOpen(false)}
-                                            className="px-2 py-1 text-xs cursor-pointer rounded-md transition-colors duration-150 flex items-center
-                                                border-primary-400 text-primary-500 border">
+                                            className="rounded-full bg-primary-700 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-primary-800">
                                             Close
                                         </button>
                                     </div>
@@ -208,16 +204,17 @@ export default function PropertyList({ properties }: { properties: propertyRespo
                     <Button
                         onClick={() => router.push("/managers/newproperty")}
                         variant="secondary"
-                        className="md:ml-4 shadow bg-primary-700 text-primary-100 hover:bg-primary-100 hover:text-primary-700">
+                        aria-label="New Property"
+                        className="h-11 rounded-full px-5 font-bold hover:bg-secondary-600">
                         <>
-                            <Plus className="h-4 w-4 text-secondary-600" />
+                            <Plus className="h-4 w-4" />
                             <span className="hidden md:block">New Property</span>
                         </>
                     </Button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mt-5 gap-6">
+            <div className="grid mt-5 grid-cols-1 gap-x-5 gap-y-1 md:grid-cols-2 xl:grid-cols-3">
 
                 {propertyData?.map((property) => (
                     <Card
@@ -229,7 +226,7 @@ export default function PropertyList({ properties }: { properties: propertyRespo
                 ))}
             </div>
             {(!properties || properties?.length === 0) && (
-                <p>You don&lsquo;t have any properties</p>
+                <p className="rounded-2xl border border-dashed bg-white py-16 text-center text-muted-foreground">You don&lsquo;t have any properties</p>
             )}
         </div>
     )

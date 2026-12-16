@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 
 import { SEARCH_RADIUS_KM } from "../constants.js";
+import { hideApplicantContact } from "./applicationControllers.js";
 import { suggestPropertyDetails } from "../helpers/gemini.js";
 import { createLocation, geocode, updateLocation, withCoordinates } from "../helpers/location.js";
 import { isR2Key, parseMedia, type MediaItem } from "../helpers/media.js";
@@ -107,7 +108,14 @@ export const getProperty = async (req: Request, res: Response) => {
             : [];
 
     const [propertyWithCoordinates] = await withCoordinates([property]);
-    res.status(200).json({ success: true, data: { ...propertyWithCoordinates, applications }, error: null });
+    res.status(200).json({
+        success: true,
+        data: {
+            ...propertyWithCoordinates,
+            applications: isOwner ? applications.map(hideApplicantContact) : applications,
+        },
+        error: null,
+    });
 };
 
 // The manager's own property that isn't deleted, or 404.

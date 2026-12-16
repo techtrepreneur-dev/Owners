@@ -1,137 +1,96 @@
 "use client"
+
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React from "react";
+import { FileText, Grid2X2, Heart, Home, Settings, type LucideIcon } from "lucide-react";
+
+import Logo from "./Logo";
 import {
     Sidebar,
     SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarRail,
     useSidebar,
 } from "./ui/sidebar";
-import {
-    FileText,
-    Grid2X2,
-    Heart,
-    Home,
-    Menu,
-    Settings,
-    X,
-} from "lucide-react";
-import { NAVBAR_HEIGHT } from "@/lib/constants";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
+import type { userResponseType } from "@/utils/types";
 
-type AppSidebarProps = { userType?: string };
+type NavLink = { icon: LucideIcon; label: string; href: string };
 
-const AppSidebar = ({ userType }: AppSidebarProps) => {
+const managerLinks: NavLink[] = [
+    { icon: Grid2X2, label: "Dashboard", href: "/managers/dashboard" },
+    { icon: Home, label: "Properties", href: "/managers/properties" },
+    { icon: FileText, label: "Applications", href: "/managers/applications" },
+];
+
+const tenantLinks: NavLink[] = [
+    { icon: Heart, label: "Favorites", href: "/tenants/favorites" },
+    { icon: FileText, label: "Applications", href: "/tenants/applications" },
+    { icon: Home, label: "Residences", href: "/tenants/residences" },
+];
+
+const AppSidebar = ({ user }: { user?: userResponseType }) => {
     const pathname = usePathname();
-    const { toggleSidebar, open } = useSidebar();
+    const { setOpenMobile } = useSidebar();
 
-    const navLinks =
-        userType === "manager"
-            ? [
-                { icon: Grid2X2, label: "Dashboard", href: "/managers/dashboard" },
-                { icon: Home, label: "Properties", href: "/managers/properties" },
-                {
-                    icon: FileText,
-                    label: "Applications",
-                    href: "/managers/applications",
-                },
-                { icon: Settings, label: "Settings", href: "/managers/settings" },
-            ]
-            : [
-                { icon: Heart, label: "Favorites", href: "/tenants/favorites" },
-                {
-                    icon: FileText,
-                    label: "Applications",
-                    href: "/tenants/applications",
-                },
-                { icon: Home, label: "Residences", href: "/tenants/residences" },
-                { icon: Settings, label: "Settings", href: "/tenants/settings" },
-            ];
+    const isManager = user?.role?.toLowerCase() === "manager";
+    const groups = [
+        { label: "Menu", links: isManager ? managerLinks : tenantLinks },
+        {
+            label: "General",
+            links: [{ icon: Settings, label: "Settings", href: isManager ? "/managers/settings" : "/tenants/settings" }],
+        },
+    ];
 
     return (
-        <Sidebar
-            collapsible="icon"
-            className="fixed left-0 bg-white shadow-lg"
-            style={{
-                top: `${NAVBAR_HEIGHT}px`,
-                height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
-            }}
-        >
-            <SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <div
-                            className={cn(
-                                "flex min-h-14 w-full items-center pt-3 mb-3",
-                                open ? "justify-between px-6" : "justify-center"
-                            )}
-                        >
-                            {open ? (
-                                <>
-                                    <h1 className="text-xl font-bold text-gray-800">
-                                        {userType === "manager" ? "Manager View" : "Renter View"}
-                                    </h1>
-                                    <button
-                                        className="hover:bg-gray-100 p-2 rounded-md"
-                                        onClick={() => toggleSidebar()}
-                                    >
-                                        <X className="h-6 w-6 text-gray-600" />
-                                    </button>
-                                </>
-                            ) : (
-                                <button
-                                    className="hover:bg-gray-100 p-2 rounded-md"
-                                    onClick={() => toggleSidebar()}
-                                >
-                                    <Menu className="h-6 w-6 text-gray-600" />
-                                </button>
-                            )}
-                        </div>
-                    </SidebarMenuItem>
-                </SidebarMenu>
+        <Sidebar collapsible="icon" variant="inset">
+            <SidebarHeader className="h-16 justify-center px-4 text-white group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
+                <Logo className="group-data-[collapsible=icon]:hidden" />
+                <span aria-hidden className="hidden text-2xl font-semibold text-secondary-800 group-data-[collapsible=icon]:block">O</span>
             </SidebarHeader>
 
             <SidebarContent>
-                <SidebarMenu>
-                    {navLinks.map((link) => {
-                        const isActive = pathname === link.href;
-
-                        return (
-                            <SidebarMenuItem key={link.href}>
-                                <SidebarMenuButton
-                                    asChild
-                                    className={cn(
-                                        "flex items-center px-7 py-7",
-                                        isActive
-                                            ? "bg-gray-100"
-                                            : "text-gray-600 hover:bg-gray-100",
-                                        open ? "text-blue-600" : "ml-[5px]"
-                                    )}
-                                >
-                                    <Link href={link.href} className="w-full" scroll={false}>
-                                        <div className="flex items-center gap-3">
-                                            <link.icon
-                                                className={`h-5 w-5 ${isActive ? "text-blue-600" : "text-gray-600"
-                                                    }`}
-                                            />
-                                            <span
-                                                className={`font-medium ${isActive ? "text-blue-600" : "text-gray-600"
-                                                    }`}
-                                            >
-                                                {link.label}
-                                            </span>
-                                        </div>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        );
-                    })}
-                </SidebarMenu>
+                {groups.map((group) => (
+                    <SidebarGroup key={group.label} className="group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:items-center">
+                        <SidebarGroupLabel className="text-primary-400">{group.label}</SidebarGroupLabel>
+                        <SidebarGroupContent>
+                            <SidebarMenu className="gap-1.5 group-data-[collapsible=icon]:items-center">
+                                {group.links.map((link) => (
+                                    <SidebarMenuItem key={link.href}>
+                                        <SidebarMenuButton
+                                            asChild
+                                            tooltip={link.label}
+                                            isActive={pathname === link.href || pathname.startsWith(`${link.href}/`)}
+                                            className="h-11 gap-3 rounded-xl px-3 font-semibold data-[active=true]:bg-sidebar-primary data-[active=true]:font-bold data-[active=true]:text-sidebar-primary-foreground"
+                                        >
+                                            <Link href={link.href} scroll={false} onClick={() => setOpenMobile(false)}>
+                                                <link.icon />
+                                                <span>{link.label}</span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                ))}
             </SidebarContent>
+
+            {user && (
+                <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+                    <div className="rounded-xl bg-white/5 p-3">
+                        <p className="truncate text-sm font-bold text-white">{user.firstName} {user.lastName}</p>
+                        <p className="text-xs text-primary-400">{isManager ? "Agent / Owner" : "Tenant"}</p>
+                    </div>
+                </SidebarFooter>
+            )}
+            <SidebarRail />
         </Sidebar>
     );
 };

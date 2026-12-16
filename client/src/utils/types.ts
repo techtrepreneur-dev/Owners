@@ -189,9 +189,12 @@ export type applicationResponseType = {
   createdAt: string;
 };
 
+/** email and phone are "" until the application is approved */
+export type applicationPersonType = Pick<userResponseType, "id" | "role" | "firstName" | "lastName" | "email" | "phone">;
+
 export type applicationDetailResponseType = applicationResponseType & {
-  property: propertyResponseType & { manager: managerResponseType };
-  tenant: tenantResponseType;
+  property: Omit<propertyResponseType, "manager"> & { manager: applicationPersonType };
+  tenant: applicationPersonType;
 };
 
 export type applicationFormType = { name: string; email: string; phoneNumber: string; message?: string };

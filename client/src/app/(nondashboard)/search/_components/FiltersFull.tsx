@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { debounce } from "lodash";
-import { cleanParams, cn, formatEnumString } from "@/lib/utils";
+import { cleanParams, cn, formatEnumString, formatShortNaira } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
@@ -17,6 +17,9 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+
+// top of the monthly price slider
+const MAX_PRICE = 10_000_000;
 
 const FiltersFull = () => {
     const router = useRouter();
@@ -143,11 +146,11 @@ const FiltersFull = () => {
                     <h4 className="font-bold mb-2">Price Range (Monthly)</h4>
                     <Slider
                         min={0}
-                        max={10000}
-                        step={100}
+                        max={MAX_PRICE}
+                        step={50_000}
                         value={[
                             localFilters.priceRange[0] ?? 0,
-                            localFilters.priceRange[1] ?? 10000,
+                            localFilters.priceRange[1] ?? MAX_PRICE,
                         ]}
                         onValueChange={(value: number[]) =>
                             setLocalFilters((prev) => ({
@@ -157,8 +160,8 @@ const FiltersFull = () => {
                         }
                     />
                     <div className="flex justify-between mt-2">
-                        <span>${localFilters.priceRange[0] ?? 0}</span>
-                        <span>${localFilters.priceRange[1] ?? 10000}</span>
+                        <span>{formatShortNaira(localFilters.priceRange[0] ?? 0)}</span>
+                        <span>{formatShortNaira(localFilters.priceRange[1] ?? MAX_PRICE)}</span>
                     </div>
                 </div>
 

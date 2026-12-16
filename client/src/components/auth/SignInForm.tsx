@@ -1,17 +1,15 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { EyeClosedIcon, EyeIcon, Loader2 } from "lucide-react"
 
+import { Field, inputClass, PasswordInput, SubmitButton } from "./fields"
 import GoogleLoginButton from "./GoogleLoginButton"
 import useSignIn from "@/hooks/auth/useSignIn"
 import { signInSchema, type SignInFormValues } from "@/validations/auth-validation"
 
 export default function SignInForm() {
-    const [showPassword, setShowPassword] = useState(false);
     const { mutate: signIn, isPending } = useSignIn()
 
     const { register, handleSubmit, formState: { errors } } = useForm<SignInFormValues>({
@@ -23,94 +21,36 @@ export default function SignInForm() {
     const onSubmit = ({ email, password }: SignInFormValues) => signIn({ email, password })
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="sand-500 shadow-lg p-5 rounded-2xl">
-            <div className="flex justify-end my-2">
-                <GoogleLoginButton />
-            </div>
-            <div className="mb-3">
-                <label className="block text-primary-700 font-medium mb-1">
-                    Email
-                </label>
-                <div className="relative">
-                    <input
-                        type="email"
-                        {...register("email")}
-                        placeholder="youremail@gail.com"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary-800"
-                        required
-                    />
-                    <p className="text-xs text-red-500 font-semiboldy">{errors.email?.message}</p>
-                </div>
-            </div>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <Field id="email" label="Email" error={errors.email?.message}>
+                <input id="email" type="email" autoComplete="email" {...register("email")} placeholder="you@example.com" className={inputClass} required />
+            </Field>
 
-            {/* Password */}
-            <div className="mb-3">
-                <label htmlFor="password" className="block text-gray-700 mb-1">
-                    Password
-                </label>
-                <div className="relative">
-                    <input
-                        id="password"
-                        type={showPassword ? "text" : "password"}
-                        {...register("password")}
-                        placeholder="Enter Password"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                        required
-                    />
-                    <button
-                        type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                        onClick={() => setShowPassword(!showPassword)}
-                    >
-                        {showPassword ? (
-                            <EyeClosedIcon className="h-5 w-5 text-gray-400" />
-                        ) : (
-                            <EyeIcon className="h-5 w-5 text-gray-400" />
-                        )}
-                    </button>
-                </div>
-                <p className="text-xs text-red-500 font-semiboldy">{errors.password?.message}</p>
-            </div>
+            <Field id="password" label="Password" error={errors.password?.message}>
+                <PasswordInput id="password" autoComplete="current-password" {...register("password")} placeholder="Enter your password" required />
+            </Field>
 
             {/* Remember Me & Forgot Password */}
-            <div className="flex items-center justify-between mt-4">
-                <div className="flex items-center">
-                    <input
-                        type="checkbox"
-                        id="rememberMe"
-                        {...register("rememberMe")}
-                        className="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor="rememberMe" className="ml-2 block text-sm text-gray-700">
-                        Remember me
-                    </label>
-                </div>
-                <div>
-                    <Link href="/forget-password" className="text-sm text-green-700 hover:text-green-800">
-                        Forgot Password?
-                    </Link>
-                </div>
+            <div className="flex items-center justify-between text-sm">
+                <label className="flex cursor-pointer items-center gap-2 font-semibold">
+                    <input type="checkbox" {...register("rememberMe")} className="size-4 accent-primary-700" />
+                    Remember me
+                </label>
+                <Link href="/forget-password" className="font-bold underline-offset-4 hover:underline">Forgot password?</Link>
             </div>
 
-            {/* Submit Button */}
-            <button
-                disabled={isPending}
-                type="submit"
-                className="w-full bg-secondary-800 flex justify-center items-center text-white py-2 px-4 rounded-md hover:bg-secondary-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors duration-300 mt-6"
-            >
-                {isPending ? <Loader2 className="transform animate-spin" /> : "Sign In"}
-            </button>
+            <SubmitButton isPending={isPending}>Sign In</SubmitButton>
 
-
-            {/* Login Link */}
-            <div className="text-center mt-6">
-                <p className="text-gray-600">
-                    Dont have an account?{' '}
-                    <Link href="/signup" className="text-green-700 hover:text-green-800">
-                        Sign Up
-                    </Link>
-                </p>
+            {/* empty (and the divider hidden) until Google sign-in is configured */}
+            <div className="flex flex-col items-center gap-4 [&:not(:has(iframe,[role=button]))]:hidden">
+                <p className="flex w-full items-center gap-4 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">or</p>
+                <GoogleLoginButton />
             </div>
+
+            <p className="pt-2 text-center text-muted-foreground">
+                Don&apos;t have an account?{' '}
+                <Link href="/signup" className="font-bold text-primary-700 underline decoration-secondary-800 decoration-2 underline-offset-4">Sign Up</Link>
+            </p>
         </form>
     )
 }

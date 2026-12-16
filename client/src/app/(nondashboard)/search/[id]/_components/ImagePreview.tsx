@@ -20,7 +20,7 @@ const ImagePreviews = ({ medias }: ImagePreviewsProps) => {
         setCurrentMediaIndex((prev) => (prev === medias.length - 1 ? 0 : prev + 1));
     };
     return (
-        <div className="relative h-[450px] md:h-[500px]  w-full">
+        <div className="relative h-112.5 md:h-125  w-full">
             {medias[currentMediaIndex].mediaType === "image" &&
 
                 <div

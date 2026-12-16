@@ -138,7 +138,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                     <div>
                                         <label className='text-sm font-semibold mb-2 block text-primary-600'>Property Type</label>
                                         <select
-                                            className='w-full p-2 shadow text-primary-700 m-0 text-sm'
+                                            className='m-0 h-11 w-full rounded-xl border border-input bg-white px-3 text-sm text-primary-700'
                                             name='propertyType'
                                             defaultValue={property?.propertyType ?? ""}
                                             required
@@ -150,7 +150,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                             <option value="boys squaters">Boys Squaters</option>
                                         </select>
                                         {fieldErrors.propertyType && (
-                                            <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.propertyType}</p>
+                                            <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.propertyType}</p>
                                         )}
                                     </div>
                                     <div>
@@ -160,10 +160,10 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                             name='name'
                                             placeholder="e.g Main checking"
                                             value={name}
-                                            className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                            className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         />
                                         {fieldErrors.name && (
-                                            <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.name}</p>
+                                            <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.name}</p>
                                         )}
                                     </div>
                                 </div>
@@ -196,10 +196,12 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                                                     muted
                                                                 />
                                                             ) : (
-                                                                <img
+                                                                <Image
                                                                     src={url}
                                                                     alt="existing property photo"
-                                                                    className="w-full h-full object-cover"
+                                                                    fill
+                                                                    sizes="64px"
+                                                                    className="object-cover"
                                                                 />
                                                             )
                                                         ) : (
@@ -253,11 +255,11 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         onChange={(e) => setDescriptions(e.target.value)}
                                         name="description"
                                         value={description}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         placeholder="e.g A nice flat..."
                                     />
                                     {fieldErrors.description && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.description}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.description}</p>
                                     )}
                                 </div>
                             </div>
@@ -277,12 +279,12 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         type="number"
                                         name='beds'
                                         defaultValue={property?.beds ?? undefined}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         min={0}
                                         max={10}
                                     />
                                     {fieldErrors.beds && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.beds}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.beds}</p>
                                     )}
                                 </div>
                                 <div>
@@ -291,12 +293,12 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         type="number"
                                         name='baths'
                                         defaultValue={property?.baths ?? undefined}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         min={0}
                                         max={10}
                                     />
                                     {fieldErrors.baths && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.baths}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.baths}</p>
                                     )}
                                 </div>
                                 <div>
@@ -305,11 +307,11 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         type="number"
                                         name='squareFeet'
                                         defaultValue={property?.squareFeet ?? undefined}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         min={0}
                                     />
                                     {fieldErrors.squareFeet && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.squareFeet}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.squareFeet}</p>
                                     )}
                                 </div>
                             </div>
@@ -343,7 +345,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                             <div className="space-y-6">
                                 <div className='mb-4'>
                                     <label className='text-sm font-semibold mb-2 block text-primary-600'>Amenities</label>
-                                    <div className='flex flex-wrap gap-2 md:grid md:grid-cols-4 p-2 shadow text-primary-700 m-0'>
+                                    <div className='flex flex-wrap gap-2 md:grid md:grid-cols-4 m-0 gap-y-3 rounded-xl border p-4 text-primary-700'>
                                         {Object.values(AmenityEnum).map((item) => (
                                             <div key={item} className="flex items-center space-x-3">
                                                 <Checkbox
@@ -351,7 +353,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                                     name="amenities"
                                                     value={item}
                                                     defaultChecked={(property?.amenities ?? []).includes(item)}
-                                                    className="data-[state=checked]:bg-secondary-800 data-[state=checked]:text-white"
+                                                    className="data-[state=checked]:bg-secondary-800 data-[state=checked]:text-primary-800"
                                                 />
                                                 <Label htmlFor={item} className="text-sm font-normal normal-case cursor-pointer select-none">
                                                     {item}
@@ -365,7 +367,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                 </div>
                                 <div className='mb-4'>
                                     <label className='text-sm font-semibold mb-2 block text-primary-600'>Highlights</label>
-                                    <div className='flex flex-wrap gap-2 md:grid md:grid-cols-4 p-2 shadow text-primary-700 m-0'>
+                                    <div className='flex flex-wrap gap-2 md:grid md:grid-cols-4 m-0 gap-y-3 rounded-xl border p-4 text-primary-700'>
                                         {Object.values(HighlightEnum).map((item) => (
                                             <div key={item} className="flex items-center space-x-2">
                                                 <Checkbox
@@ -373,7 +375,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                                     name="highlights"
                                                     value={item}
                                                     defaultChecked={(property?.highlights ?? []).includes(item)}
-                                                    className="data-[state=checked]:bg-secondary-800 data-[state=checked]:text-white"
+                                                    className="data-[state=checked]:bg-secondary-800 data-[state=checked]:text-primary-800"
                                                 />
                                                 <Label htmlFor={item} className="text-sm font-normal normal-case cursor-pointer select-none">
                                                     {item}
@@ -401,12 +403,12 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         type="number"
                                         name='pricePerMonth'
                                         value={pricePerM}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         min={0}
                                         required
                                     />
                                     {fieldErrors.pricePerMonth && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.pricePerMonth}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.pricePerMonth}</p>
                                     )}
                                 </div>
                                 <div>
@@ -416,12 +418,12 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         type="number"
                                         name='otherFees'
                                         value={otherFees}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         min={0}
                                         required
                                     />
                                     {fieldErrors.otherFees && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.otherFees}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.otherFees}</p>
                                     )}
                                 </div>
                             </div>
@@ -432,7 +434,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                     <Input
                                         type="text"
                                         name='totalFee'
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         min={0}
                                         value={totalFees}
                                         readOnly
@@ -444,14 +446,14 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                     <Input
                                         type="number"
                                         name='applicationFee'
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         defaultValue={50}
                                         readOnly
                                         min={0}
                                         required
                                     />
                                     {fieldErrors.applicationFee && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.applicationFee}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.applicationFee}</p>
                                     )}
                                 </div>
                             </div>
@@ -468,11 +470,11 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                     type="text"
                                     name='address'
                                     defaultValue={property?.location?.address ?? ""}
-                                    className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                    className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                     required
                                 />
                                 {fieldErrors.address && (
-                                    <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.address}</p>
+                                    <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.address}</p>
                                 )}
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
@@ -482,11 +484,11 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         type="text"
                                         name='state'
                                         defaultValue={property?.location?.state ?? ""}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         required
                                     />
                                     {fieldErrors.state && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.state}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.state}</p>
                                     )}
                                 </div>
                                 <div>
@@ -495,11 +497,11 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         type="text"
                                         name='city'
                                         defaultValue={property?.location?.city ?? ""}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         required
                                     />
                                     {fieldErrors.city && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.city}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.city}</p>
                                     )}
                                 </div>
                                 <div>
@@ -508,11 +510,11 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         type="text"
                                         name='postalCode'
                                         defaultValue={property?.location?.postalCode ?? ""}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         required
                                     />
                                     {fieldErrors.postalCode && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.postalCode}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.postalCode}</p>
                                     )}
                                 </div>
                                 <div>
@@ -521,11 +523,11 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                         type="text"
                                         name='country'
                                         defaultValue={property?.location?.country ?? ""}
-                                        className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800"
+                                        className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40"
                                         required
                                     />
                                     {fieldErrors.country && (
-                                        <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.country}</p>
+                                        <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.country}</p>
                                     )}
                                 </div>
                             </div>
@@ -549,7 +551,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
 
                         <Button
                             type="submit"
-                            className="bg-secondary-800 text-white w-full mt-5 cursor-pointer"
+                            className="mt-5 h-12 w-full rounded-xl bg-secondary-800 text-base font-bold text-primary-800 hover:bg-secondary-600"
                         >
                             {isPending ? <Loader2 className="animate-spin" /> : "Update Property"}
                         </Button>
@@ -559,8 +561,8 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
 
             {/* Media slideshow modal */}
             <Dialog open={mediaDialogOpen} onOpenChange={setMediaDialogOpen}>
-                <DialogContent className="sm:max-w-[600px] p-0 bg-primary-900 border border-primary-700">
-                    <div className="relative h-[500px] w-full bg-black rounded-lg overflow-hidden">
+                <DialogContent className="sm:max-w-150 p-0 bg-primary-900 border border-primary-700">
+                    <div className="relative h-125 w-full bg-black rounded-lg overflow-hidden">
                         {existingMedia[selectedMediaIndex] && (
                             <>
                                 {existingMedia[selectedMediaIndex].mediaType === "image" && (

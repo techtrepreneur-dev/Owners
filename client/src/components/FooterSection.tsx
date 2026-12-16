@@ -1,70 +1,36 @@
-import { FacebookIcon, InstagramIcon, LinkedinIcon, TwitterIcon } from "lucide-react";
 import Link from "next/link";
 
+import Logo from "./Logo";
+
+const groups = [
+    { title: "Tenants", links: [["Browse homes", "/search"], ["Your favorites", "/tenants/favorites"], ["Your applications", "/tenants/applications"]] },
+    { title: "Owners", links: [["Why list here", "/landing#for-owners"], ["Add a property", "/managers/newproperty"], ["Dashboard", "/managers/dashboard"]] },
+    { title: "Help", links: [["How it works", "/landing#how-it-works"], ["FAQ", "/landing#faq"], ["Reset password", "/forget-password"]] },
+];
 
 const FooterSection = () => {
     return (
-        <footer className="border-t border-gray-200 py-20">
-            <div className="max-w-4xl mx-auto px-6 sm:px-8">
-                <div className="flex flex-col md:flex-row justify-between items-center">
-                    <div className="mb-4">
-                        <Link href="/" className="text-xl font-bold" scroll={false}>
-                            RENTIFUL
-                        </Link>
+        <footer className="bg-primary-800 px-5 pt-16 pb-8 text-white sm:px-8">
+            <div className="mx-auto max-w-7xl">
+                <div className="grid gap-12 md:grid-cols-[2fr_3fr]">
+                    <div>
+                        <Logo />
+                        <p className="mt-4 max-w-xs text-primary-300">Homes for rent, from the people who own and manage them.</p>
                     </div>
-                    <nav className="mb-4">
-                        <ul className="flex space-x-6">
-                            <li>
-                                <Link href="/about">About Us</Link>
-                            </li>
-                            <li>
-                                <Link href="/contact">Contact Us</Link>
-                            </li>
-                            <li>
-                                <Link href="/faq">FAQ</Link>
-                            </li>
-                            <li>
-                                <Link href="/terms">Terms</Link>
-                            </li>
-                            <li>
-                                <Link href="/privacy">Privacy</Link>
-                            </li>
-                        </ul>
+                    <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+                        {groups.map((group) => (
+                            <div key={group.title}>
+                                <h2 className="text-sm font-bold text-secondary-800">{group.title}</h2>
+                                <ul className="mt-4 space-y-3 text-sm">
+                                    {group.links.map(([label, href]) => (
+                                        <li key={href}><Link href={href} className="text-primary-300 transition-colors hover:text-white">{label}</Link></li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
                     </nav>
-                    <div className="flex space-x-4 mb-4">
-                        <a
-                            href="#"
-                            aria-label="Facebook"
-                            className="hover:text-primary-600"
-                        >
-                            <FacebookIcon className="h-6 w-6" />
-                        </a>
-                        <a
-                            href="#"
-                            aria-label="Instagram"
-                            className="hover:text-primary-600"
-                        >
-                            <InstagramIcon className="h-6 w-6" />
-                        </a>
-                        <a href="#" aria-label="Twitter" className="hover:text-primary-600">
-                            <TwitterIcon className="h-6 w-6" />
-                        </a>
-                        <a
-                            href="#"
-                            aria-label="Linkedin"
-                            className="hover:text-primary-600"
-                        >
-                            <LinkedinIcon className="h-6 w-6" />
-                        </a>
-
-                    </div>
                 </div>
-                <div className="mt-8 text-center text-sm text-gray-500 flex justify-center space-x-4">
-                    <span>© RENTiful. All rights reserved.</span>
-                    <Link href="/privacy">Privacy Policy</Link>
-                    <Link href="/terms">Terms of Service</Link>
-                    <Link href="/cookies">Cookie Policy</Link>
-                </div>
+                <p className="mt-14 border-t border-white/10 pt-6 text-sm text-primary-400">© {new Date().getFullYear()} Owners. All rights reserved.</p>
             </div>
         </footer>
     );

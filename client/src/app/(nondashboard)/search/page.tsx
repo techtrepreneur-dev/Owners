@@ -36,7 +36,7 @@ const SearchView = () => {
 
     return (
         <div
-            className="w-full mx-auto px-5 flex flex-col"
+            className="mx-auto flex w-full flex-col px-3 sm:px-5"
             style={{
                 height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
             }}
@@ -45,14 +45,14 @@ const SearchView = () => {
             <div className="flex justify-between flex-1 overflow-hidden gap-3 mb-5">
                 <div
                     className={`h-full overflow-auto transition-all duration-300 ease-in-out ${isFiltersFullOpen
-                        ? "w-3/12 opacity-100 visible"
+                        ? "w-full shrink-0 opacity-100 visible md:w-72"
                         : "w-0 opacity-0 invisible"
                         }`}
                 >
                     <FiltersFull />
                 </div>
                 {/* <Map /> */}
-                <div className="basis-4/12 overflow-y-auto">
+                <div className="min-w-0 flex-1 overflow-y-auto">
                     <Listings />
                 </div>
             </div>

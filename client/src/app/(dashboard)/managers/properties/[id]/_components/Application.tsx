@@ -57,7 +57,7 @@ export default function Application({ application }: { application: applicationR
                                 </button>
                                 {(dialogOpen.open && dialogOpen.type === "decline") && <ConfirmActionDialog
                                     state={{ open: dialogOpen.open, action: setDialogOpen }}
-                                    text={{ header: "Decline Application", description: "Decling application will remove it from your list permanently." }}
+                                    text={{ header: "Decline Application", description: "Declining application will remove it from your list permanently." }}
                                     action={cancleApp} />}
                             </div>
                         </>)

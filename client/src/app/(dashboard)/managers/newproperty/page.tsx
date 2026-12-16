@@ -235,7 +235,7 @@ const NewProperty = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className='text-sm font-semibold mb-2 block text-primary-600'>Property Type</label>
-                                    <select className='w-full p-2 shadow text-primary-700 m-0 text-sm' name='propertyType' required>
+                                    <select className='m-0 h-11 w-full rounded-xl border border-input bg-white px-3 text-sm text-primary-700' name='propertyType' required>
                                         <option value="room">Single Room</option>
                                         <option value="two rooms">Two Rooms</option>
                                         <option value="self contain">Self Contain</option>
@@ -246,8 +246,8 @@ const NewProperty = () => {
 
                                 <div>
                                     <label className='text-sm font-semibold mb-2 block text-primary-600'>Property name</label>
-                                    <Input onChange={(e) => setName(e.target.value)} name='name' placeholder="e.g Main checking" value={name} className="border-0 shadow text-sm  focus:border-2 focus:border-secondary-800" />
-                                    {fieldErrors.name && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.name}</p>}
+                                    <Input onChange={(e) => setName(e.target.value)} name='name' placeholder="e.g Main checking" value={name} className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" />
+                                    {fieldErrors.name && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.name}</p>}
                                 </div>
                             </div>
 
@@ -284,8 +284,8 @@ const NewProperty = () => {
 
                             <div className="mb-2">
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Description</label>
-                                <Textarea onChange={(e) => setDescriptions(e.target.value)} name="description" value={description} className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" placeholder="e.g A nice flat..." />
-                                {fieldErrors.description && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.description}</p>}
+                                <Textarea onChange={(e) => setDescriptions(e.target.value)} name="description" value={description} className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" placeholder="e.g A nice flat..." />
+                                {fieldErrors.description && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.description}</p>}
                             </div>
                         </div>
                     </div>
@@ -299,18 +299,18 @@ const NewProperty = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Number of Beds</label>
-                                <Input type="number" name='beds' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" min={0} max={10} />
-                                {fieldErrors.beds && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.beds}</p>}
+                                <Input type="number" name='beds' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" min={0} max={10} />
+                                {fieldErrors.beds && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.beds}</p>}
                             </div>
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Number of Baths</label>
-                                <Input type="number" name='baths' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" min={0} max={10} />
-                                {fieldErrors.baths && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.baths}</p>}
+                                <Input type="number" name='baths' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" min={0} max={10} />
+                                {fieldErrors.baths && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.baths}</p>}
                             </div>
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Square Feet</label>
-                                <Input type="number" name='squareFeet' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" min={0} />
-                                {fieldErrors.squareFeet && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.squareFeet}</p>}
+                                <Input type="number" name='squareFeet' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" min={0} />
+                                {fieldErrors.squareFeet && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.squareFeet}</p>}
                             </div>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -342,7 +342,7 @@ const NewProperty = () => {
                         <div className="space-y-6">
                             <div className='mb-4'>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Amenities</label>
-                                <div className='flex flex-wrap gap-2 md:grid md:grid-cols-4 p-2  shadow text-primary-700 m-0'>
+                                <div className='flex flex-wrap gap-2 md:grid md:grid-cols-4 m-0 gap-y-3 rounded-xl border p-4 text-primary-700'>
                                     {Object.values(AmenityEnum).map((item) => {
                                         return (
                                             <div key={item} className="flex items-center space-x-3">
@@ -351,7 +351,7 @@ const NewProperty = () => {
                                                     name="amenities"
                                                     value={item}
 
-                                                    className="data-[state=checked]:bg-secondary-800 data-[state=checked]:text-white"
+                                                    className="data-[state=checked]:bg-secondary-800 data-[state=checked]:text-primary-800"
                                                 />
                                                 <Label htmlFor={item}
                                                     className="text-sm font-normal normal-case cursor-pointer select-none">
@@ -366,7 +366,7 @@ const NewProperty = () => {
 
                             <div className='mb-4'>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Highlights</label>
-                                <div className='flex flex-wrap gap-2 md:grid md:grid-cols-4 p-2  shadow text-primary-700 m-0'>
+                                <div className='flex flex-wrap gap-2 md:grid md:grid-cols-4 m-0 gap-y-3 rounded-xl border p-4 text-primary-700'>
                                     {Object.values(HighlightEnum).map((item) => {
                                         return (
                                             <div key={item} className="flex items-center space-x-2">
@@ -374,7 +374,7 @@ const NewProperty = () => {
                                                     id={item}
                                                     name="highlights"
                                                     value={item}
-                                                    className="data-[state=checked]:bg-secondary-800 data-[state=checked]:text-white"
+                                                    className="data-[state=checked]:bg-secondary-800 data-[state=checked]:text-primary-800"
                                                 />
                                                 <Label htmlFor={item}
                                                     className="text-sm font-normal normal-case cursor-pointer select-none">
@@ -395,14 +395,14 @@ const NewProperty = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Price per Month</label>
-                                <Input onChange={(e) => setPricePerM(Number(e.target.value))} type="number" name='pricePerMonth' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" min={0} required />
-                                {fieldErrors.pricePerMonth && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.pricePerMonth}</p>}
+                                <Input onChange={(e) => setPricePerM(Number(e.target.value))} type="number" name='pricePerMonth' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" min={0} required />
+                                {fieldErrors.pricePerMonth && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.pricePerMonth}</p>}
                             </div>
 
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Other Fees</label>
-                                <Input onChange={(e) => setOtherFees(Number(e.target.value))} type="number" name='otherFees' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" min={0} required />
-                                {fieldErrors.otherFees && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.otherFees}</p>}
+                                <Input onChange={(e) => setOtherFees(Number(e.target.value))} type="number" name='otherFees' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" min={0} required />
+                                {fieldErrors.otherFees && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.otherFees}</p>}
                             </div>
                         </div>
 
@@ -410,12 +410,12 @@ const NewProperty = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Total Amount</label>
-                                <Input type="text" name='totalFee' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" min={0} value={totalFees} readOnly required />
+                                <Input type="text" name='totalFee' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" min={0} value={totalFees} readOnly required />
                             </div>
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Application Fee</label>
-                                <Input type="number" name='applicationFee' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" defaultValue={50} readOnly min={0} required />
-                                {fieldErrors.applicationFee && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.applicationFee}</p>}
+                                <Input type="number" name='applicationFee' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" defaultValue={50} readOnly min={0} required />
+                                {fieldErrors.applicationFee && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.applicationFee}</p>}
                             </div>
                         </div>
                     </div>
@@ -431,30 +431,30 @@ const NewProperty = () => {
 
                         <div>
                             <label className='text-sm font-semibold mb-2 block text-primary-600'>Address</label>
-                            <Input type="text" name='address' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" required />
-                            {fieldErrors.address && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.address}</p>}
+                            <Input type="text" name='address' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" required />
+                            {fieldErrors.address && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.address}</p>}
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>State</label>
-                                <Input type="text" name='state' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" required />
-                                {fieldErrors.state && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.state}</p>}
+                                <Input type="text" name='state' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" required />
+                                {fieldErrors.state && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.state}</p>}
                             </div>
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>City</label>
-                                <Input type="text" name='city' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" required />
-                                {fieldErrors.city && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.city}</p>}
+                                <Input type="text" name='city' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" required />
+                                {fieldErrors.city && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.city}</p>}
                             </div>
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Postal Code</label>
-                                <Input type="text" name='postalCode' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" required />
-                                {fieldErrors.postalCode && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.postalCode}</p>}
+                                <Input type="text" name='postalCode' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" required />
+                                {fieldErrors.postalCode && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.postalCode}</p>}
                             </div>
                             <div>
                                 <label className='text-sm font-semibold mb-2 block text-primary-600'>Country</label>
-                                <Input type="text" name='country' className="border-0 shadow text-sm focus:border-2 focus:border-secondary-800" required />
-                                {fieldErrors.country && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{fieldErrors.country}</p>}
+                                <Input type="text" name='country' className="h-11 rounded-xl bg-white text-sm focus:border-primary-700 focus-visible:ring-secondary-800/40" required />
+                                {fieldErrors.country && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{fieldErrors.country}</p>}
                             </div>
                         </div>
                     </div>
@@ -475,7 +475,7 @@ const NewProperty = () => {
                     <Button
                         type="submit"
                         disabled={isPending}
-                        className="bg-secondary-800 text-white w-full mt-5 cursor-pointer">
+                        className="mt-5 h-12 w-full rounded-xl bg-secondary-800 text-base font-bold text-primary-800 hover:bg-secondary-600">
                         {isPending ? <Loader2 className="animate-spin" /> : "Create Property"}
                     </Button>
                 </form>
@@ -515,7 +515,7 @@ const NewProperty = () => {
                                         <div className="mt-4">
                                             <div className="px-3 py-2 rounded bg-primary-100">
                                                 <span className="text-xs font-semibold text-primary-600">Property Description</span>
-                                                <div className="h-[150px] no-scrollbar overflow-y-auto mt-1">{aiResult.description}</div>
+                                                <div className="h-37.5 no-scrollbar overflow-y-auto mt-1">{aiResult.description}</div>
                                             </div>
                                             <button onClick={() => {
                                                 setDescriptions(aiResult.description)

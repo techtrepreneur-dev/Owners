@@ -92,14 +92,14 @@ const FiltersBar = () => {
     };
 
     return (
-        <div className="flex justify-between items-center w-full py-5">
+        <div className="flex w-full items-center justify-between py-3 md:py-5">
             {/* Filters */}
-            <div className="flex justify-between items-center gap-4 p-2">
+            <div className="flex min-w-0 items-center gap-3 overflow-x-auto p-2 *:shrink-0">
                 {/* All Filters */}
                 <Button
                     variant="outline"
                     className={cn(
-                        "gap-2 rounded-xl border-primary-400 hover:bg-primary-500 hover:text-primary-100",
+                        "gap-2 rounded-full border-primary-300 hover:bg-primary-500 hover:text-primary-100",
                         isFiltersFullOpen && "bg-primary-700 text-primary-100"
                     )}
                     onClick={toggleFiltersFullOpen}
@@ -118,11 +118,11 @@ const FiltersBar = () => {
                                 setFilters({ location: e.target.value });
 
                             }}
-                            className="w-40 rounded-l-xl rounded-r-none border-primary-400 border-r-0"
+                            className="w-40 rounded-l-full rounded-r-none border-r-0 border-primary-300 pl-4"
                         />
                         <Button
                             onClick={handleLocationSearch}
-                            className={`rounded-r-xl rounded-l-none border-l-none border-primary-400 shadow-none border hover:bg-primary-700 hover:text-primary-50`}
+                            className={`rounded-l-none rounded-r-full border-primary-300 shadow-none border hover:bg-primary-700 hover:text-primary-50`}
                         >
                             <Search className="w-4 h-4" />
                         </Button>
@@ -139,16 +139,16 @@ const FiltersBar = () => {
                             handleFilterChange("priceRange", value, true)
                         }
                     >
-                        <SelectTrigger className="w-22 rounded-xl border-primary-400">
+                        <SelectTrigger className="w-44 rounded-full border-primary-300">
                             <SelectValue>
                                 {formatPriceValue(filters.priceRange[0], true)}
                             </SelectValue>
                         </SelectTrigger>
                         <SelectContent className="bg-white">
                             <SelectItem value="any">Any Min Price</SelectItem>
-                            {[500, 1000, 1500, 2000, 3000, 5000, 10000].map((price) => (
+                            {[50_000, 100_000, 200_000, 300_000, 500_000, 1_000_000, 2_000_000].map((price) => (
                                 <SelectItem key={price} value={price.toString()}>
-                                    ${price / 1000}k+
+                                    {formatPriceValue(price, true)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -161,16 +161,16 @@ const FiltersBar = () => {
                             handleFilterChange("priceRange", value, false)
                         }
                     >
-                        <SelectTrigger className="w-22 rounded-xl border-primary-400">
+                        <SelectTrigger className="w-44 rounded-full border-primary-300">
                             <SelectValue>
                                 {formatPriceValue(filters.priceRange[1], false)}
                             </SelectValue>
                         </SelectTrigger>
                         <SelectContent className="bg-white">
                             <SelectItem value="any">Any Max Price</SelectItem>
-                            {[1000, 2000, 3000, 5000, 10000].map((price) => (
+                            {[100_000, 200_000, 500_000, 1_000_000, 2_000_000, 5_000_000].map((price) => (
                                 <SelectItem key={price} value={price.toString()}>
-                                    ${price / 1000}k
+                                    {formatPriceValue(price, false)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -184,7 +184,7 @@ const FiltersBar = () => {
                         value={filters.beds}
                         onValueChange={(value) => handleFilterChange("beds", value, null)}
                     >
-                        <SelectTrigger className="w-26 rounded-xl border-primary-400">
+                        <SelectTrigger className="w-30 rounded-full border-primary-300">
                             <SelectValue placeholder="Beds" />
                         </SelectTrigger>
                         <SelectContent className="bg-white">
@@ -201,7 +201,7 @@ const FiltersBar = () => {
                         value={filters.baths}
                         onValueChange={(value) => handleFilterChange("baths", value, null)}
                     >
-                        <SelectTrigger className="w-26 rounded-xl border-primary-400">
+                        <SelectTrigger className="w-30 rounded-full border-primary-300">
                             <SelectValue placeholder="Baths" />
                         </SelectTrigger>
                         <SelectContent className="bg-white">
@@ -220,7 +220,7 @@ const FiltersBar = () => {
                         handleFilterChange("propertyType", value, null)
                     }
                 >
-                    <SelectTrigger className="w-32 rounded-xl border-primary-400">
+                    <SelectTrigger className="w-46 rounded-full border-primary-300">
                         <SelectValue placeholder="Home Type" />
                     </SelectTrigger>
                     <SelectContent className="bg-white">
@@ -238,12 +238,12 @@ const FiltersBar = () => {
             </div>
 
             {/* View Mode */}
-            <div className="flex justify-between items-center gap-4 p-2">
-                <div className="flex border rounded-xl">
+            <div className="hidden shrink-0 items-center p-2 sm:flex">
+                <div className="flex overflow-hidden rounded-full border">
                     <Button
                         variant="ghost"
                         className={cn(
-                            "px-3 py-1 rounded-none rounded-l-xl hover:bg-primary-600 hover:text-primary-50",
+                            "px-3 py-1 rounded-none hover:bg-primary-600 hover:text-primary-50",
                             viewMode === "list" ? "bg-primary-700 text-primary-50" : ""
                         )}
                         onClick={() => setViewMode("list")}
@@ -253,7 +253,7 @@ const FiltersBar = () => {
                     <Button
                         variant="ghost"
                         className={cn(
-                            "px-3 py-1 rounded-none rounded-r-xl hover:bg-primary-600 hover:text-primary-50",
+                            "px-3 py-1 rounded-none hover:bg-primary-600 hover:text-primary-50",
                             viewMode === "grid" ? "bg-primary-700 text-primary-50" : ""
                         )}
                         onClick={() => setViewMode("grid")}

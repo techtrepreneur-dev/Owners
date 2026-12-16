@@ -43,7 +43,7 @@ const Listings = () => {
         }
     }
 
-    if (properties.length === 0 && !isLoading) return <div className="p-2 bg-red-300 text-sm rounded-md text-center text-white/80">!Sorry, No property matches your search</div>;
+    if (properties.length === 0 && !isLoading) return <div className="rounded-2xl border border-dashed py-16 text-center text-muted-foreground">Sorry, no property matches your search</div>;
 
     return (
         <div className="w-full">
@@ -54,7 +54,7 @@ const Listings = () => {
                 </span>
             </h3>
             <div className="flex">
-                <div className="p-4 w-full">
+                <div className={`grid w-full gap-x-5 p-4 ${viewMode === "grid" ? "sm:grid-cols-2 lg:grid-cols-3" : "xl:grid-cols-2"}`}>
                     {properties.map((property) =>
                         viewMode === "grid" ? (
                             <Card

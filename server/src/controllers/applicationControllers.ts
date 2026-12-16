@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { Prisma } from "@prisma/client";
+import type { Application, ApplicationStatus, Prisma } from "@prisma/client";
 
 import { MAX_APPROVED_APPLICATIONS } from "../constants.js";
 import { createError, prisma, type Tx } from "../utils.js";
@@ -12,10 +12,36 @@ import { createError, prisma, type Tx } from "../utils.js";
 const mine = (req: Request): Prisma.ApplicationWhereInput =>
     req.role === "tenant" ? { tenantId: req.userId } : { property: { managerId: req.userId } };
 
+// What the other side may see of a person. Never the whole row: a manager's has their NIN and address.
+const publicPerson = {
+    select: { id: true, role: true, firstName: true, lastName: true, email: true, phone: true },
+} as const;
+
 const withDetails = {
-    property: { include: { location: true, manager: true } },
-    tenant: true,
+    property: { include: { location: true, manager: publicPerson } },
+    tenant: publicPerson,
 } satisfies Prisma.ApplicationInclude;
+
+type ApplicationWithDetails = Prisma.ApplicationGetPayload<{ include: typeof withDetails }>;
+
+// Phone and email are shared only once the application is approved (or closed). Before that the
+// other side gets empty strings; users always see their own.
+const contactIsShared = (status: ApplicationStatus) => status === "Approved" || status === "Closed";
+
+// The contact a tenant typed on the application form, as their property's manager may see it.
+export const hideApplicantContact = <T extends Pick<Application, "status" | "email" | "phoneNumber">>(application: T): T =>
+    contactIsShared(application.status) ? application : { ...application, email: "", phoneNumber: "" };
+
+function hideContact(application: ApplicationWithDetails, role: Request["role"]): ApplicationWithDetails {
+    if (contactIsShared(application.status)) return application;
+
+    const noContact = { email: "", phone: "" };
+    if (role === "manager") {
+        return { ...hideApplicantContact(application), tenant: { ...application.tenant, ...noContact } };
+    }
+    const { property } = application;
+    return { ...application, property: { ...property, manager: { ...property.manager, ...noContact } } };
+}
 
 // An approved or closed application means the property is taken; otherwise it's available again.
 export async function refreshAvailability(tx: Tx, propertyId: number) {
@@ -53,7 +79,11 @@ export const listApplications = async (req: Request, res: Response) => {
         orderBy: { createdAt: "desc" },
     });
 
-    res.status(200).json({ success: true, data: applications, error: null });
+    res.status(200).json({
+        success: true,
+        data: applications.map((application) => hideContact(application, req.role)),
+        error: null,
+    });
 };
 
 // GET /applications/:id
@@ -67,7 +97,7 @@ export const getApplication = async (req: Request, res: Response) => {
         res.status(404).json({ success: false, data: null, error: "Application not found" });
         return;
     }
-    res.status(200).json({ success: true, data: application, error: null });
+    res.status(200).json({ success: true, data: hideContact(application, req.role), error: null });
 };
 
 // PUT /applications/approve { id } (manager). At most MAX_APPROVED_APPLICATIONS per property.

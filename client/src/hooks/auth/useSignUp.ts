@@ -12,11 +12,11 @@ const useSignUp = () => {
 
   return useMutation({
     mutationFn: authService.signUp,
-    onSuccess: (data: typeResponse<{ emailSent: boolean }>) => {
+    onSuccess: (data: typeResponse<{ emailSent: boolean }>, { email }) => {
       if (data.success) {
         if (data.data.emailSent) {
-          toast.success("User Account created!. Verify email to login");
-          router.push("/signin");
+          toast.success("Account created!");
+          router.push(`/check-email?email=${encodeURIComponent(email)}`);
         } else {
           // the account exists but the email didn't go out: let them ask for it again
           toast.error("Account created, but the verification email was not sent. Request a new one");
