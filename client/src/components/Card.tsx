@@ -51,36 +51,24 @@ const Card = ({
         setDialogOpen({ open: false, type: "" })
     }
 
-    let statusColor;
-    if (property.availStatus) {
-        statusColor = "bg-white";
-        if (property.pendingStatus) {
-            statusColor = "bg-blue-200"
-        } else {
-            statusColor = "bg-white"
-        }
-    }
-    else {
-        statusColor = "bg-orange-200";
-    }
     return (
-        <div className={`${statusColor} rounded-xl overflow-hidden shadow-lg w-full mb-5`}>
+        <div className="group/card mb-5 w-full overflow-hidden rounded-2xl border bg-white transition-shadow hover:shadow-lg">
             <div className="relative">
-                <div className="w-full h-48 relative">
+                <div className="relative h-56 w-full overflow-hidden">
                     <Image
                         src={imageMedia[0]?.key ?? "/placeholder.jpg"}
                         alt={property.name}
                         fill
-                        className="object-cover"
+                        className="object-cover transition-transform duration-500 group-hover/card:scale-105 motion-reduce:transform-none"
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     // unoptimized
                     // onError={() => setImgSrc("/placeholder.jpg")}
                     />
                     {property.pendingStatus &&
-                        <div className="flex justify-between items-center absolute top-2.5 px-5 w-full">
+                        <div className="absolute top-3 flex w-full items-center justify-between px-3">
                             <HoverCard openDelay={10} closeDelay={100}>
                                 <HoverCardTrigger asChild>
-                                    <div className={`${statusColor} cursor-pointer p-1.5 rounded-full text-primary-500`}><InfoIcon size={20} /></div>
+                                    <button type="button" className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold shadow-sm"><InfoIcon size={14} /> Pending</button>
                                 </HoverCardTrigger>
                                 <HoverCardContent className="flex w-64 flex-col gap-0.5 bg-white p-2.5 border-primary-300">
                                     <span className="font-semibold inline text-primary-700  text-xs rounded mb-0.5">Pending</span>
@@ -91,16 +79,16 @@ const Card = ({
                             <button
                                 disabled={isPending}
                                 onClick={() => createPayment({ type: "property", propertyId: property.id })}
-                                className="px-2 py-1 rounded-xl bg-primary-100 text-[11px] cursor-pointer text-center">
+                                className="rounded-full bg-secondary-800 px-3 py-1.5 text-center text-xs font-bold text-primary-800 shadow-sm hover:bg-secondary-600">
                                 {isPending ? <Loader2 size={14} className="transform animate-spin" /> : "Retry Payment"}
                             </button>
                         </div>
                     }
 
-                    {!property.availStatus &&
+                    {!property.availStatus && !property.pendingStatus &&
                         <HoverCard openDelay={10} closeDelay={100}>
                             <HoverCardTrigger asChild>
-                                <div className={`absolute  top-2.5 left-4 ${statusColor} cursor-pointer p-1.5 rounded-full  text-primary-500`}><InfoIcon size={20} /></div>
+                                <button type="button" className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold shadow-sm"><InfoIcon size={14} /> Engaged</button>
                             </HoverCardTrigger>
                             <HoverCardContent className="flex w-64 flex-col gap-0.5 bg-white p-2.5 border-primary-300">
                                 <span className="font-semibold inline text-primary-700  text-xs rounded mb-0.5">Engaged</span>
@@ -110,9 +98,9 @@ const Card = ({
                         </HoverCard>}
 
                     {user?.role === "manager" && user.id === property.managerId &&
-                        <div className="absolute  bottom-2.5 right-4 flex gap-3">
-                            <Link href={`/managers/properties/${property.id}`} className="p-2 bg-black  inset-0  opacity-50 cursor-pointer rounded-full border border-primary-100"><Pen size={17} className="text-white" /></Link>
-                            <button onClick={() => setDialogOpen({ open: true, type: "delete" })} className="p-2 bg-black  inset-0  opacity-50 cursor-pointer rounded-full border border-primary-100">  {isDeletePending ? <Loader2 size={14} className="transform animate-spin text-white" /> : <Trash size={17} className="text-white" />}</button>
+                        <div className="absolute right-3 bottom-3 flex gap-2">
+                            <Link href={`/managers/properties/${property.id}`} aria-label="Edit property" className="rounded-full bg-white p-2.5 shadow-sm transition-colors hover:bg-secondary-800"><Pen size={16} /></Link>
+                            <button onClick={() => setDialogOpen({ open: true, type: "delete" })} aria-label="Delete property" className="rounded-full bg-white p-2.5 text-red-600 shadow-sm transition-colors hover:bg-red-50">{isDeletePending ? <Loader2 size={16} className="animate-spin" /> : <Trash size={16} />}</button>
                         </div>}
                     {(dialogOpen.open && dialogOpen.type === "delete") && <ConfirmActionDialog
                         state={{ open: dialogOpen.open, action: setDialogOpen }}
@@ -122,7 +110,8 @@ const Card = ({
 
                 {showFavoriteButton && (
                     <button
-                        className="absolute bottom-4 right-4 bg-white hover:bg-white/90 rounded-full p-2 cursor-pointer"
+                        aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                        className="absolute right-3 bottom-3 cursor-pointer rounded-full bg-white p-2.5 shadow-sm hover:bg-white/90"
                         onClick={onFavoriteToggle}
                     >
                         <Heart
@@ -132,12 +121,12 @@ const Card = ({
                     </button>
                 )}
             </div>
-            <div className="p-4">
-                <h2 className="text-xl font-bold mb-1">
+            <div className="p-5">
+                <h2 className="mb-1 truncate text-lg font-bold">
                     {propertyLink ? (
                         <Link
                             href={propertyLink}
-                            className=" hover:text-secondary-800"
+                            className="underline-offset-4 hover:underline"
                             scroll={false}
                         >
                             {property.name.length > 25 ? property.name.slice(0, 25) + "..." : property.name}
@@ -146,8 +135,8 @@ const Card = ({
                         property.name
                     )}
                 </h2>
-                <p className="text-gray-600 mb-2 flex gap-1 items-center">
-                    <MapPin size={17} />  {property?.location?.address}
+                <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <MapPin size={15} className="shrink-0" /> <span className="truncate">{property?.location?.address}</span>
                 </p>
                 <div className="flex justify-between items-center">
                     {/* <div className="flex items-center mb-2">
@@ -159,29 +148,22 @@ const Card = ({
                             ({property.numberOfReviews} Reviews)
                         </span>
                     </div> */}
-                    <div className="text-xl font-bold mb-3 flex items-center">
-                        <div>
-                            <Image src="/naira-gray.png" alt="" width={1000} height={1000} className="w-6" />
-                        </div>
-                        <div>
-                            {Math.round(property.pricePerMonth) * 12}{" "}
-                            <span className="text-gray-600 text-base font-normal"> /year</span>
-                        </div>
-
-                    </div>
+                    <p className="mt-4 text-2xl font-bold tracking-tight">
+                        ₦{(Math.round(property.pricePerMonth) * 12).toLocaleString()}
+                        <span className="text-sm font-medium tracking-normal text-muted-foreground"> /year</span>
+                    </p>
                 </div>
-                <hr className={` ${property.availStatus ? "text-primary-200" : "text-primary-300"}`} />
-                <div className="flex justify-between items-center gap-4 text-gray-600 mt-5">
-                    <span className="flex items-start">
-                        <Bed className="w-5 h-5 mr-2" />
+                <div className="mt-4 flex items-center justify-between gap-4 border-t pt-4 text-sm font-semibold text-primary-600">
+                    <span className="flex items-center gap-1.5">
+                        <Bed className="size-4" />
                         {property.beds} Bed
                     </span>
-                    <span className="flex items-start">
-                        <Bath className="w-5 h-5 mr-2" />
+                    <span className="flex items-center gap-1.5">
+                        <Bath className="size-4" />
                         {property.baths} Bath
                     </span>
-                    <span className="flex items-start">
-                        <House className="w-5 h-5 mr-2" />
+                    <span className="flex items-center gap-1.5">
+                        <House className="size-4" />
                         {property.squareFeet} sq ft
                     </span>
                 </div>

@@ -40,7 +40,7 @@ export async function getUserByEmail(email: string) {
 
 // Sets fields on whichever table the account is in.
 export async function updateUserByEmail(
-    db: Tx | PrismaClient,
+    db: Tx | typeof prisma,
     role: string,
     email: string,
     data: { emailVerified?: boolean; password?: string },

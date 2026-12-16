@@ -1,20 +1,22 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { EyeClosedIcon, EyeIcon, Loader2 } from "lucide-react"
+import { Building2, ChevronDown, KeyRound } from "lucide-react"
 
+import { Field, inputClass, PasswordInput, SubmitButton } from "./fields"
 import useSignUp from "@/hooks/auth/useSignUp"
 import { stateData } from "@/lib/data"
 import { signUpSchema, type SignUpFormValues } from "@/validations/auth-validation"
 
+const roles = [
+    { value: "tenant", icon: KeyRound, label: "Tenant", text: "I'm looking for a home" },
+    { value: "manager", icon: Building2, label: "Agent/Owner", text: "I have a home to rent out" },
+]
+
 export function SignUpForm() {
     const { mutate: signUp, isPending: isLoading } = useSignUp()
-
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const { register, handleSubmit, formState: { errors } } = useForm<SignUpFormValues>({
         resolver: zodResolver(signUpSchema),
@@ -31,217 +33,83 @@ export function SignUpForm() {
     }
 
     return (
-
-        <form onSubmit={handleSubmit(onSubmit)} className="sand-500 shadow-lg p-5 rounded-2xl">
-            <div className="mb-3">
-                <label className="block text-primary-700 font-medium mb-1">
-                    First Name
-                </label>
-                <div className="relative">
-                    <input
-                        type="text"
-                        {...register("firstName")}
-                        placeholder="Enter First Name"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary-800"
-                        required
-                    />
-                    <p className="text-xs text-red-500 font-semiboldy">{errors.firstName?.message}</p>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            {/* Role */}
+            <fieldset>
+                <legend className="mb-1.5 text-sm font-bold">I am a</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    {roles.map(({ value, icon: Icon, label, text }) => (
+                        <label
+                            key={value}
+                            className="flex cursor-pointer items-center gap-3.5 rounded-xl border border-primary-300 p-4 transition has-checked:border-primary-700 has-checked:bg-secondary-800/15 has-focus-visible:ring-3 has-focus-visible:ring-secondary-800/40"
+                        >
+                            <input type="radio" value={value} {...register("role")} className="peer sr-only" required />
+                            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-100 transition-colors peer-checked:bg-secondary-800"><Icon className="size-5" /></span>
+                            <span>
+                                <span className="block font-bold">{label}</span>
+                                <span className="block text-sm text-muted-foreground">{text}</span>
+                            </span>
+                        </label>
+                    ))}
                 </div>
-            </div>
+                {errors.role && <p role="alert" className="mt-1.5 text-xs font-semibold text-red-600">{errors.role.message}</p>}
+            </fieldset>
 
-            <div className="mb-3">
-                <label className="block text-primary-700 font-medium mb-1">
-                    Last Name
-                </label>
-                <div className="relative">
-                    <input
-                        type="text"
-                        {...register("lastName")}
-                        placeholder="Enter Last Name"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary-800"
-                        required
-                    />
-                    <p className="text-xs text-red-500 font-semiboldy">{errors.lastName?.message}</p>
-                </div>
-            </div>
-
-            <div className="mb-3">
-                <label className="block text-primary-700 font-medium mb-1">
-                    Email
-                </label>
-                <div className="relative">
-                    <input
-                        type="email"
-                        {...register("email")}
-                        placeholder="youremail@gail.com"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary-800"
-                        required
-                    />
-                    <p className="text-xs text-red-500 font-semiboldy">{errors.email?.message}</p>
-                </div>
-            </div>
-
-            <div className="mb-3">
-                <label htmlFor="fullName" className="block text-primary-700 font-medium mb-1">
-                    Phone Number
-                </label>
-                <div className="relative">
-                    <input
-                        type="text"
-                        {...register("phone")}
-                        placeholder="0908..."
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary-800"
-                        required
-                    />
-                    <p className="text-xs text-red-500 font-semiboldy">{errors.phone?.message}</p>
-                </div>
-            </div>
-
-            <div className="mb-3">
-                <label className="block text-primary-700 font-medium mb-1">
-                    State of residence
-                </label>
-                <div className="relative">
-                    <select {...register("state")} className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary-800" required>
-                        <option value="">Choose---</option>
-                        {stateData.map((state) => (
-                            <option key={state.id} value={state.name}>{state.name}</option>
-                        ))}
-                    </select>
-                    <p className="text-xs text-red-500 font-semiboldy">{errors.state?.message}</p>
-                </div>
-            </div>
-
-
-            <div className="mb-3">
-                <label htmlFor="fullName" className="block text-primary-700 font-medium mb-1">
-                    City
-                </label>
-                <div className="relative">
-                    <input
-                        type="text"
-                        {...register("city")}
-                        placeholder="e.g Ikeja"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary-800"
-                        required
-                    />
-                    <p className="text-xs text-red-500 font-semiboldy">{errors.city?.message}</p>
-                </div>
-            </div>
-
-            <div className="mb-3">
-                <label className="block text-primary-700 font-medium mb-1">
-                    Role
-                </label>
-                <div className="relative">
-                    <select {...register("role")} className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary-800" required>
-                        <option value="">Choose---</option>
-                        <option value="tenant">Tenant</option>
-                        <option value="manager">Agent/Owner</option>
-                    </select>
-                    <p className="text-xs text-red-500 font-semiboldy">{errors.role?.message}</p>
-                </div>
-            </div>
-
-            {/* Password */}
-            <div className="mb-3">
-                <label htmlFor="password" className="block text-gray-700 mb-1">
-                    Password
-                </label>
-                <div className="relative">
-                    <input
-                        type={showPassword ? "text" : "password"}
-                        {...register("password")}
-                        placeholder="Enter Password"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                        required
-                    />
-                    <button
-                        type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                        onClick={() => setShowPassword(!showPassword)}
-                    >
-                        {showPassword ? (
-                            <EyeClosedIcon className="h-5 w-5 text-gray-400" />
-                        ) : (
-                            <EyeIcon className="h-5 w-5 text-gray-400" />
-                        )}
-                    </button>
-                </div>
-                <p className="text-xs text-red-500 font-semiboldy">{errors.password?.message}</p>
-                <p className="text-xs text-gray-500 mt-1">
-                    Use 8 or more characters with a mix of letters, numbers & symbols
-                </p>
-            </div>
-
-            {/* Confirm Password */}
-            <div>
-                <label htmlFor="confirmPassword" className="block text-gray-700 mb-1">
-                    Confirm Password
-                </label>
-                <div className="relative">
-                    <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        {...register("confirmPassword")}
-                        placeholder="Enter Confirm Password"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                        required
-                    />
-                    <button
-                        type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    >
-                        {showConfirmPassword ? (
-                            <EyeClosedIcon className="h-5 w-5 text-gray-400" />
-                        ) : (
-                            <EyeIcon className="h-5 w-5 text-gray-400" />
-                        )}
-                    </button>
-                </div>
-                <p className="text-xs text-red-500 font-semiboldy">{errors.confirmPassword?.message}</p>
+            <div className="grid gap-5 sm:grid-cols-2">
+                <Field id="firstName" label="First name" error={errors.firstName?.message}>
+                    <input id="firstName" type="text" autoComplete="given-name" {...register("firstName")} placeholder="Ada" className={inputClass} required />
+                </Field>
+                <Field id="lastName" label="Last name" error={errors.lastName?.message}>
+                    <input id="lastName" type="text" autoComplete="family-name" {...register("lastName")} placeholder="Obi" className={inputClass} required />
+                </Field>
+                <Field id="email" label="Email" error={errors.email?.message}>
+                    <input id="email" type="email" autoComplete="email" {...register("email")} placeholder="you@example.com" className={inputClass} required />
+                </Field>
+                <Field id="phone" label="Phone number" error={errors.phone?.message}>
+                    <input id="phone" type="text" autoComplete="tel" {...register("phone")} placeholder="0908..." className={inputClass} required />
+                </Field>
+                <Field id="state" label="State of residence" error={errors.state?.message}>
+                    <div className="relative">
+                        <select id="state" {...register("state")} className={`${inputClass} appearance-none pr-11`} required>
+                            <option value="">Choose a state</option>
+                            {stateData.map((state) => (
+                                <option key={state.id} value={state.name}>{state.name}</option>
+                            ))}
+                        </select>
+                        <ChevronDown aria-hidden className="pointer-events-none absolute top-4 right-4 size-4" />
+                    </div>
+                </Field>
+                <Field id="city" label="City" error={errors.city?.message}>
+                    <input id="city" type="text" {...register("city")} placeholder="e.g. Ikeja" className={inputClass} required />
+                </Field>
+                <Field id="password" label="Password" error={errors.password?.message} hint="8 or more characters, with a capital letter and a number">
+                    <PasswordInput id="password" autoComplete="new-password" {...register("password")} placeholder="Create a password" required />
+                </Field>
+                <Field id="confirmPassword" label="Confirm password" error={errors.confirmPassword?.message}>
+                    <PasswordInput id="confirmPassword" autoComplete="new-password" {...register("confirmPassword")} placeholder="Type it again" required />
+                </Field>
             </div>
 
             {/* Terms and Conditions */}
-            <div className="flex items-start mt-4">
-                <input
-                    type="checkbox"
-                    id="agreedToTerms"
-                    {...register("agreedToTerms")}
-                    className="mt-1 h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded"
-                    required
-                />
-                <label htmlFor="agreedToTerms" className="ml-2 block text-sm text-gray-700">
-                    By creating an account, I agree to our{' '}
-                    <Link href="/terms" className="text-green-700 hover:text-green-800">
-                        Terms of use
-                    </Link>{' '}
-                    and{' '}
-                    <Link href="/privacy" className="text-green-700 hover:text-green-800">
-                        Privacy Policy
-                    </Link>
-                </label>
+            <div>
+                <div className="flex items-start gap-2.5 text-sm">
+                    <input type="checkbox" id="agreedToTerms" {...register("agreedToTerms")} className="mt-0.5 size-4 shrink-0 accent-primary-700" required />
+                    <label htmlFor="agreedToTerms" className="text-muted-foreground">
+                        By creating an account, I agree to our{' '}
+                        <Link href="/terms" className="font-bold text-primary-700 underline underline-offset-4">Terms of use</Link>{' '}
+                        and{' '}
+                        <Link href="/privacy" className="font-bold text-primary-700 underline underline-offset-4">Privacy Policy</Link>
+                    </label>
+                </div>
+                {errors.agreedToTerms && <p role="alert" className="mt-1.5 text-xs font-semibold text-red-600">{errors.agreedToTerms.message}</p>}
             </div>
-            <p className="text-xs text-red-500 font-semiboldy">{errors.agreedToTerms?.message}</p>
 
-            {/* Submit Button */}
-            <button
-                disabled={isLoading}
-                type="submit"
-                className="w-full bg-secondary-800 flex justify-center items-center text-white py-2 px-4 rounded-md hover:bg-secondary-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors duration-300 mt-6"
-            >
-                {isLoading ? <Loader2 className="transform animate-spin" /> : "Sign Up"}
-            </button>
+            <SubmitButton isPending={isLoading}>Sign Up</SubmitButton>
 
-            {/* Login Link */}
-            <div className="text-center mt-6">
-                <p className="text-gray-600">
-                    Already have an account?{' '}
-                    <Link href="/signin" className="text-green-700 hover:text-green-800">
-                        Sign In
-                    </Link>
-                </p>
-            </div>
+            <p className="pt-2 text-center text-muted-foreground">
+                Already have an account?{' '}
+                <Link href="/signin" className="font-bold text-primary-700 underline decoration-secondary-800 decoration-2 underline-offset-4">Sign In</Link>
+            </p>
         </form>
     )
 }

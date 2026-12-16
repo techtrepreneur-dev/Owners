@@ -1,9 +1,6 @@
-import React from 'react'
+import { redirect } from "next/navigation";
 
-export default function page() {
-    return (
-        <div>
-            page
-        </div>
-    )
+// The home page is the landing page.
+export default function Page() {
+    redirect("/landing");
 }

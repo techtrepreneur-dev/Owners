@@ -1,10 +1,14 @@
 "use client"
 
-import { Coins, HomeIcon, Paperclip, TrophyIcon } from 'lucide-react'
+import { Clock3, FileText, HomeIcon, TrophyIcon } from 'lucide-react'
 
-import Card from "@/components/Card";
 import Header from "@/components/Header";
+import { Skeleton } from "@/components/ui/skeleton";
+import ApplicationsChart, { countByDay } from "./ApplicationsChart";
 import PendingApplications from "./PendingApplications";
+import PropertiesTable from "./PropertiesTable";
+import RecentApplications from "./RecentApplications";
+import StatCard from "./StatCard";
 import useMe from "@/hooks/auth/useMe";
 import useApplications from "@/hooks/applications/useApplications";
 import useManager from "@/hooks/managers/useManager";
@@ -16,88 +20,77 @@ export default function DashboardView() {
     const managerId = me?.data?.id
 
     const { data: managerData } = useManager(managerId)
-    const { data: propertiesData } = useManagerProperties(managerId)
-    const { data: applicationsData } = useApplications(managerId, "manager")
+    const { data: propertiesData, isPending: isPropertiesPending } = useManagerProperties(managerId)
+    const { data: applicationsData, isPending: isApplicationsPending } = useApplications(managerId, "manager")
 
     const properties = propertiesData?.data ?? []
     // live = paid for, shown in search
     const activeProperties = properties.filter((property) => !property.pendingStatus && property.activeStatus)
 
-    const pendingApplications = (applicationsData?.data ?? [])
+    const applications = applicationsData?.data ?? []
+    const pendingApplications = applications
         .filter((app) => app.status === "Pending")
         .map((app) => ({ ...app, day: getDayCategory(app.applicationDate) }))
+
+    const lastWeek = countByDay(applications, 7).map((point) => point.count)
+    const lastWeekTotal = lastWeek.reduce((sum, count) => sum + count, 0)
+    const newToday = pendingApplications.filter((app) => app.day === "today").length
 
     return (
         <div className="dashboard-container">
             <Header
                 title="Overview"
-                subtitle=""
+                subtitle="How your properties and applications are doing"
             />
 
             {/* overview */}
-            <section className='grid grid-cols-1 grid-flow-row sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-[32px] md:gap-x-[30px] max-w-full'>
-                <div className="w-full md:basis-[20%] border-t-4 border-t-secondary-800 bg-white rounded-[10px] px-[22px] py-[18px]  shadow">
-                    <div className="flex justify-between items-center">
-                        <p className='text-xs text-primary-600 tracking-[1.5px]'>Active Earnings</p> <span><Coins className="text-secondary-800" /></span>
-                    </div>
-                    {/* TODO: the API has no earnings endpoint yet */}
-                    <div className='text-2xl sand-600 mt-2'>—</div>
-                </div>
-
-                <div className="w-full md:basis-[20%] border-t-4 border-t-blue-500 bg-white rounded-[10px] px-[22px] py-[18px]  shadow">
-                    <div className="flex justify-between items-center">
-                        <p className='text-xs text-primary-600 tracking-[1.5px]'>Active Properties</p> <span><HomeIcon className="text-blue-500" /></span>
-                    </div>
-                    <div className='text-2xl sand-600 mt-2'>{propertiesData ? activeProperties.length : "—"}</div>
-                </div>
-
-                <div className="w-full md:basis-[20%] border-t-4 border-t-secondary-800 bg-white rounded-[10px] px-[22px] py-[18px]  shadow">
-                    <div className="flex justify-between items-center">
-                        <p className='text-xs text-primary-600 tracking-[1.5px]'>Pending Applications</p> <span><Paperclip className="text-secondary-800" /></span>
-                    </div>
-                    <div className='text-2xl sand-600 mt-2'>{applicationsData ? pendingApplications.length : "—"}</div>
-                </div>
-
-                <div className="w-full md:basis-[20%] border-t-4 border-t-blue-500 bg-white rounded-[10px] px-[22px] py-[18px]  shadow">
-                    <div className="flex justify-between items-center">
-                        <p className='text-xs text-primary-600 tracking-[1.5px]'>Tier</p> <span><TrophyIcon className="text-blue-500" /></span>
-                    </div>
-                    <div className='text-2xl sand-600 mt-2'>{managerData?.data?.tire ?? "—"}</div>
-                </div>
+            <section aria-label="Summary" className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+                <StatCard
+                    featured
+                    icon={HomeIcon}
+                    label="Active properties"
+                    value={propertiesData ? activeProperties.length : "—"}
+                    note={propertiesData ? `of ${properties.length} in total` : undefined}
+                    share={properties.length ? activeProperties.length / properties.length : 0}
+                    href="/managers/properties"
+                />
+                <StatCard
+                    icon={Clock3}
+                    label="Pending applications"
+                    value={applicationsData ? pendingApplications.length : "—"}
+                    note={applicationsData ? `${newToday} new today` : undefined}
+                    href="/managers/applications"
+                />
+                <StatCard
+                    icon={FileText}
+                    label="All applications"
+                    value={applicationsData ? applications.length : "—"}
+                    note={applicationsData ? `${lastWeekTotal} in the last 7 days` : undefined}
+                    bars={lastWeek}
+                    href="/managers/applications"
+                />
+                <StatCard
+                    icon={TrophyIcon}
+                    label="Tier"
+                    value={managerData?.data?.tire ?? "—"}
+                    note="Your account level"
+                    href="/managers/settings"
+                />
             </section>
 
-            <div className="h-full bg-primary-100 rounded-4xl shadow-sm border border-gray-100 mt-10 -m-5 p-5">
-                <div className="flex flex-wrap md:flex-nowrap justify-between gap-8">
-                    {/* active properties */}
-                    <div className="w-full md:w-8/12">
-                        <Header
-                            title="Active Properties"
-                            subtitle="Browse and manage your property listings"
-                        />
-                        <div className="grid grid-cols-1 md:grid-cols-2  gap-6">
-                            {activeProperties.map((property) => (
-                                <Card
-                                    key={property.id}
-                                    property={property}
-                                    isFavorite={true}
-                                    showFavoriteButton={false}
-                                    propertyLink={`/managers/properties/${property.id}`}
-                                />
-                            ))}
-                        </div>
-                        {propertiesData && activeProperties.length === 0 && (
-                            <p>You don&lsquo;t have any active properties yet</p>
-                        )}
-                    </div>
-
-                    {/* pending applications */}
-                    <div className="w-full md:w-4/12 rounded-2xl">
-                        <PendingApplications applications={pendingApplications} />
-                    </div>
+            <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <div className="min-w-0 xl:col-span-2">
+                    {isApplicationsPending ? <Skeleton className="h-85 rounded-2xl bg-white" /> : <ApplicationsChart applications={applications} />}
                 </div>
-
+                <PendingApplications applications={pendingApplications} />
             </div>
 
+            <div className="mt-4 grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
+                <div className="min-w-0 xl:col-span-2">
+                    {isPropertiesPending ? <Skeleton className="h-85 rounded-2xl bg-white" /> : <PropertiesTable properties={properties} />}
+                </div>
+                <RecentApplications applications={applications} />
+            </div>
         </div>
     );
 };

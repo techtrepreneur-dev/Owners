@@ -6,12 +6,19 @@ import { Loader2 } from 'lucide-react';
 
 import useApproveApplication from '@/hooks/applications/useApproveApplication';
 import useCancelApplication from '@/hooks/applications/useCancelApplication';
-import { dateFormater } from '@/lib/utils';
+import { cn, dateFormater } from '@/lib/utils';
 import type { applicationDetailResponseType } from '@/utils/types';
 
 type DateFilter = 'today' | 'yesterday' | 'this_week' | 'older';
 
 type PendingApplication = applicationDetailResponseType & { day: DateFilter };
+
+const dateFilters: { value: DateFilter; label: string }[] = [
+    { value: 'today', label: 'Today' },
+    { value: 'yesterday', label: 'Yesterday' },
+    { value: 'this_week', label: 'This week' },
+    { value: 'older', label: 'Older' },
+];
 
 const PendingApplications = ({ applications }: { applications: PendingApplication[] }) => {
     const { mutate: approveApplication, isPending: isApproving, variables: approvingId } = useApproveApplication();
@@ -29,105 +36,62 @@ const PendingApplications = ({ applications }: { applications: PendingApplicatio
     }).slice(0, 6);
 
     return (
-        <div className="bg-primary-50 rounded-lg shadow-sm border border-gray-100">
-            <div className="p-5 border-b border-gray-100">
-                <div className="flex justify-between items-center">
-                    <h2 className="text-lg font-medium text-gray-800">Pending Applications</h2>
-                    <p className="text-xs bg-blue-400 rounded px-1.5 py-0.5 text-primary-50 font-medium">{applications.filter((app) => app.day === 'today').length} new</p>
-                </div>
-
-                <div className="flex space-x-2 mt-4">
-                    <button
-                        type="button"
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${dateFilter === 'today'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-white text-gray-700 border border-gray-200'
-                            }`}
-                        onClick={() => setDateFilter('today')}
-                    >
-                        Today
-                    </button>
-                    <button
-                        type="button"
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${dateFilter === 'yesterday'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-white text-gray-700 border border-gray-200'
-                            }`}
-                        onClick={() => setDateFilter('yesterday')}
-                    >
-                        Yesterday
-                    </button>
-                    <button
-                        type="button"
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer  ${dateFilter === 'this_week'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-white text-gray-700 border border-gray-200'
-                            }`}
-                        onClick={() => setDateFilter('this_week')}
-                    >
-                        This week
-                    </button>
-                    <button
-                        type="button"
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer  ${dateFilter === 'older'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-white text-gray-700 border border-gray-200'
-                            }`}
-                        onClick={() => setDateFilter('older')}
-                    >
-                        Older
-                    </button>
-                </div>
+        <section className="flex flex-col rounded-2xl bg-white p-5">
+            <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-bold">Pending applications</h2>
+                <p className="rounded-full bg-secondary-800 px-2.5 py-0.5 text-xs font-bold text-primary-800">{applications.filter((app) => app.day === 'today').length} new</p>
             </div>
 
-            <div className="divide-y divide-gray-100">
-                {filteredApplication.map((app, index) => (
-                    <div key={app.id} className="p-4">
-                        <div className="flex space-x-3">
-                            <div className='text-[10px] border-2 border-primary-400 text-primary-500 w-5 h-5 flex items-center justify-center rounded-full'>
-                                {index + 1}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <div className="flex justify-between items-center">
-                                    <h3 className="text-sm font-medium text-gray-800">{app.name}</h3>
-                                </div>
-                                {/* action buttons */}
-                                <div className='flex justify-between items-center mt-2'>
-                                    <div className='flex gap-2'>
-                                        <button
-                                            type="button"
-                                            disabled={isApproving}
-                                            onClick={() => approveApplication(app.id)}
-                                            className='flex gap-1 items-center px-2.5 py-1 text-xs font-medium rounded-md 
-                                            bg-secondary-800 text-primary-50 border border-gray-200 cursor-pointer '
-                                        >
-                                            Accept {isApproving && approvingId === app.id && <Loader2 className="animate-spin" size={12} />}
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            disabled={isDeclining}
-                                            onClick={() => cancelApplication(app.id)}
-                                            className='flex gap-1 items-center px-2.5 py-1 text-xs font-medium rounded-md 
-                                            text-red-400 border border-red-300 cursor-pointer'
-                                        >
-                                            Decline {isDeclining && decliningId === app.id && <Loader2 className="animate-spin" size={12} />}
-                                        </button>
-                                    </div>
-
-                                    <div>
-                                        <p className="text-xs text-gray-500 font-medium">{dateFormater(app.createdAt)}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div className="mt-4 flex rounded-full bg-primary-100 p-1">
+                {dateFilters.map(({ value, label }) => (
+                    <button
+                        key={value}
+                        type="button"
+                        aria-pressed={dateFilter === value}
+                        onClick={() => setDateFilter(value)}
+                        className={cn('flex-1 rounded-full px-1 py-1.5 text-xs font-bold whitespace-nowrap transition-colors', dateFilter === value ? 'bg-primary-700 text-white' : 'text-muted-foreground hover:text-primary-700')}
+                    >
+                        {label}
+                    </button>
                 ))}
             </div>
-            <div className='text-center my-3'>
-                <Link href="/managers/applications" className='font-medium text-[12px] text-blue-500 border border-blue-500 hover:text-primary-50 hover:bg-blue-500 transition-all  px-2 py-1.5 rounded-md'>See All</Link>
-            </div>
-        </div>
+
+            <ul className="my-2 max-h-64 grow divide-y overflow-y-auto">
+                {filteredApplication.length === 0 && (
+                    <li className="py-12 text-center text-sm text-muted-foreground">Nothing waiting here</li>
+                )}
+                {filteredApplication.map((app) => (
+                    <li key={app.id} className="py-3.5">
+                        <div className="flex items-baseline justify-between gap-3">
+                            <h3 className="truncate text-sm font-bold">{app.name}</h3>
+                            <p className="shrink-0 text-xs text-muted-foreground">{dateFormater(app.createdAt)}</p>
+                        </div>
+                        <p className="truncate text-xs text-muted-foreground">{app.property.name}</p>
+                        {/* action buttons */}
+                        <div className='mt-2.5 flex gap-2'>
+                            <button
+                                type="button"
+                                disabled={isApproving}
+                                onClick={() => approveApplication(app.id)}
+                                className='flex items-center gap-1 rounded-full bg-secondary-800 px-3.5 py-1.5 text-xs font-bold text-primary-800 transition-colors hover:bg-secondary-600 disabled:opacity-60'
+                            >
+                                Accept {isApproving && approvingId === app.id && <Loader2 className="animate-spin" size={12} />}
+                            </button>
+                            <button
+                                type="button"
+                                disabled={isDeclining}
+                                onClick={() => cancelApplication(app.id)}
+                                className='flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-xs font-bold text-red-700 transition-colors hover:border-red-200 hover:bg-red-50 disabled:opacity-60'
+                            >
+                                Decline {isDeclining && decliningId === app.id && <Loader2 className="animate-spin" size={12} />}
+                            </button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+
+            <Link href="/managers/applications" className='mt-auto rounded-full bg-primary-700 py-2.5 text-center text-sm font-bold text-white transition-colors hover:bg-primary-800'>See all applications</Link>
+        </section>
     );
 };
 

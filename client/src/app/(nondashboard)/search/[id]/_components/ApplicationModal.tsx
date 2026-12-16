@@ -50,25 +50,25 @@ const ApplicationModal = ({ propertyId, open, closeModal }: ApplicationModalProp
                     <div>
                         <label className='text-sm font-semibold mb-2 block'>Name</label>
                         <Input type="text" {...register("name")} className="border-0 shadow text-sm" placeholder="Enter your full name" />
-                        {errors.name && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{errors.name.message}</p>}
+                        {errors.name && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{errors.name.message}</p>}
                     </div>
 
                     <div>
                         <label className='text-sm font-semibold mb-2 block'>Email</label>
                         <Input type="email" {...register("email")} className="border-0 shadow text-sm" placeholder="e.g email@gmail.com" />
-                        {errors.email && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{errors.email.message}</p>}
+                        {errors.email && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{errors.email.message}</p>}
                     </div>
 
                     <div>
                         <label className='text-sm font-semibold mb-2 block'>Phone number</label>
                         <Input type="text" {...register("phoneNumber")} className="border-0 shadow text-sm" placeholder="e.g 09055.." />
-                        {errors.phoneNumber && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{errors.phoneNumber.message}</p>}
+                        {errors.phoneNumber && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{errors.phoneNumber.message}</p>}
                     </div>
 
                     <div className="mb-2">
                         <label className='text-sm font-semibold mb-2 block'>Message</label>
                         <Textarea placeholder="Additional information ?" className="border-0 shadow text-sm" {...register("message")} />
-                        {errors.message && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{errors.message.message}</p>}
+                        {errors.message && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{errors.message.message}</p>}
                     </div>
                     <Button type="submit" disabled={isPending} className="bg-primary-700 text-white w-full">
                         {isPending ? <Loader2 className="animate-spin" /> : "Submit application"}

@@ -25,29 +25,29 @@ export default function SettingsForm({ user }: { user: userResponseType }) {
     }
 
     return (
-        <div className='bg-white rounded-lg p-5'>
+        <div className='rounded-2xl bg-white p-5 sm:p-6'>
             <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
-                <div className='mb-3'>
+                <label className='mb-4 block'>
                     <div className='font-semibold text-sm mb-0.5 text-primary-600'>First Name</div>
-                    <input type="text" {...register("firstName")} className='border p-[5] w-full rounded border-primary-200' placeholder='First name' />
+                    <input type="text" {...register("firstName")} className='h-11 w-full rounded-xl border border-primary-300 px-4 outline-none transition focus:border-primary-700 focus:ring-3 focus:ring-secondary-800/40' placeholder='First name' />
                     <p className="text-xs text-red-500 font-semiboldy">{errors.firstName?.message}</p>
-                </div>
-                <div className='mb-3'>
+                </label>
+                <label className='mb-4 block'>
                     <div className='font-semibold text-sm mb-0.5 text-primary-600'>Last Name</div>
-                    <input type="text" {...register("lastName")} className='border p-[5] w-full rounded border-primary-200' placeholder='Last name' />
+                    <input type="text" {...register("lastName")} className='h-11 w-full rounded-xl border border-primary-300 px-4 outline-none transition focus:border-primary-700 focus:ring-3 focus:ring-secondary-800/40' placeholder='Last name' />
                     <p className="text-xs text-red-500 font-semiboldy">{errors.lastName?.message}</p>
-                </div>
-                <div className='mb-3'>
+                </label>
+                <label className='mb-4 block'>
                     <div className='font-semibold text-sm mb-0.5 text-primary-600'>Email</div>
-                    <input type="email" value={user.email} className='border p-[5] w-full rounded border-primary-200 bg-gray-50' placeholder='email' readOnly />
-                </div>
-                <div className='mb-3'>
+                    <input type="email" value={user.email} className='h-11 w-full rounded-xl border border-primary-300 bg-primary-100 px-4 outline-none' placeholder='email' readOnly />
+                </label>
+                <label className='mb-4 block'>
                     <div className='font-semibold text-sm mb-0.5 text-primary-600'>Phone Number</div>
-                    <input type="text" {...register("phone")} className='border p-[5] w-full rounded border-primary-200' placeholder='Phone  number' />
+                    <input type="text" {...register("phone")} className='h-11 w-full rounded-xl border border-primary-300 px-4 outline-none transition focus:border-primary-700 focus:ring-3 focus:ring-secondary-800/40' placeholder='Phone  number' />
                     <p className="text-xs text-red-500 font-semiboldy">{errors.phone?.message}</p>
-                </div>
+                </label>
                 <div className='flex justify-end'>
-                    <button type="submit" disabled={isLoading} className='rounded bg-secondary-600 text-white p-2 cursor-pointer'>{isLoading ? <Loader2 className='animate-spin' /> : "Save changes"} </button>
+                    <button type="submit" disabled={isLoading} className='rounded-full bg-secondary-800 px-6 py-2.5 font-bold text-primary-800 transition-colors hover:bg-secondary-600 disabled:opacity-60'>{isLoading ? <Loader2 className='animate-spin' /> : "Save changes"} </button>
                 </div>
             </form>
         </div>

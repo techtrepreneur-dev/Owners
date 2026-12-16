@@ -39,19 +39,19 @@ export default function EditForm({ application }: { application: applicationResp
                         <div>
                             <label className='text-sm font-semibold mb-2 block text-primary-600'>Name</label>
                             <Input {...register("name")} placeholder="eg..Mike David" className="border-0 shadow text-sm  focus:border-2 focus:border-secondary-800" />
-                            {errors.name && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{errors.name.message}</p>}
+                            {errors.name && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{errors.name.message}</p>}
                         </div>
 
                         <div>
                             <label className='text-sm font-semibold mb-2 block text-primary-600'>Email</label>
                             <Input {...register("email")} placeholder="e.g mike@gmail.com" className="border-0 shadow text-sm  focus:border-2 focus:border-secondary-800" />
-                            {errors.email && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{errors.email.message}</p>}
+                            {errors.email && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{errors.email.message}</p>}
                         </div>
 
                         <div>
                             <label className='text-sm font-semibold mb-2 block text-primary-600'>Phone</label>
                             <Input {...register("phoneNumber")} placeholder="e.g 090846.." className="border-0 shadow text-sm  focus:border-2 focus:border-secondary-800" />
-                            {errors.phoneNumber && <p className="text-xs mt-2 md:max-w-[250px] font-semibold text-red-400">{errors.phoneNumber.message}</p>}
+                            {errors.phoneNumber && <p className="text-xs mt-2 md:max-w-62.5 font-semibold text-red-400">{errors.phoneNumber.message}</p>}
                         </div>
                         <div className="mt-5">
                             <button type="submit" disabled={isPending} className="flex gap-1 items-center px-2 py-1 bg-primary-600 text-primary-50 text-sm rounded cursor-pointer">Save {isPending && <Loader2 size={14} className="animate-spin" />}</button>

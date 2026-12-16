@@ -10,3 +10,6 @@ server/BACKEND_STRUCTURE.md
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Design reference image (local only)
+design-to-follow.png

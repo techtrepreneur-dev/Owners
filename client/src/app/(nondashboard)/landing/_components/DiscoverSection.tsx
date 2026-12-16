@@ -1,83 +1,72 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { discoverSectionData } from "@/lib/data";
+import { useState } from "react";
+import { FileText, Home, KeyRound, Megaphone, MessageCircle, Search, UserCheck, type LucideIcon } from "lucide-react";
 
-const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: {
-            staggerChildren: 0.2,
-        },
+import Reveal from "./Reveal";
+import { cn } from "@/lib/utils";
+
+type Step = { icon: LucideIcon; title: string; text: string };
+
+const journeys: { label: string; steps: Step[] }[] = [
+    {
+        label: "I need a home",
+        steps: [
+            { icon: Search, title: "Search", text: "Filter homes by price, size and amenities, and save the ones you like." },
+            { icon: FileText, title: "Apply", text: "Send your details and a message, and pay the application fee through Paystack." },
+            { icon: MessageCircle, title: "Talk", text: "Once you're approved, the owner or agent's phone and email appear." },
+            { icon: KeyRound, title: "Move in", text: "Agree the deal. The owner closes the application and the home is yours." },
+        ],
     },
-};
-
-const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-};
+    {
+        label: "I have one to rent out",
+        steps: [
+            { icon: Home, title: "Add it", text: "Upload photos and videos, set the rent and fees, and list the amenities." },
+            { icon: Megaphone, title: "Publish", text: "Pay the listing fee through Paystack and your property shows up in search." },
+            { icon: UserCheck, title: "Choose", text: "Read each application, then accept or decline it from your dashboard." },
+            { icon: KeyRound, title: "Close", text: "Found your tenant? Closing takes the listing down and declines the rest." },
+        ],
+    },
+];
 
 const DiscoverSection = () => {
+    const [active, setActive] = useState(0);
+
     return (
-        <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.8 }}
-            variants={containerVariants}
-            className="py-12 bg-white mb-16"
-        >
-            <div className="max-w-6xl xl:max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
-                <motion.div variants={itemVariants} className="my-12 text-center">
-                    <h2 className="text-3xl font-semibold leading-tight text-gray-800">
-                        Discover
-                    </h2>
-                    <p className="mt-4 text-lg text-gray-600">
-                        Find your Dream Rental Property Today!
-                    </p>
-                    <p className="mt-2 text-gray-500 max-w-3xl mx-auto">
-                        Searching for your dream rental property has never been easier. With
-                        our user-friendly search feature, you can quickly find the perfect
-                        home that meets all your needs. Start your search today and discover
-                        your dream rental property!
-                    </p>
-                </motion.div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 xl:gap-16 text-center">
-                    {discoverSectionData.map((card, index) => (
-                        <motion.div key={index} variants={itemVariants}>
-                            <DiscoverCard {...card} />
-                        </motion.div>
+        <section id="how-it-works" className="scroll-mt-16 bg-primary-100 px-5 py-20 sm:px-8 lg:py-28">
+            <div className="mx-auto max-w-7xl">
+                <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-6">
+                    <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">How it works</h2>
+                    <div role="group" aria-label="Choose your side" className="flex rounded-full bg-white p-1.5">
+                        {journeys.map((journey, index) => (
+                            <button
+                                key={journey.label}
+                                type="button"
+                                aria-pressed={index === active}
+                                onClick={() => setActive(index)}
+                                className={cn("rounded-full px-3.5 py-2.5 text-sm font-bold transition-colors sm:px-5", index === active ? "bg-primary-800 text-white" : "text-muted-foreground hover:text-primary-700")}
+                            >
+                                {journey.label}
+                            </button>
+                        ))}
+                    </div>
+                </Reveal>
+
+                <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {journeys[active].steps.map((step, index) => (
+                        <li key={step.title} className="rounded-3xl bg-white p-6">
+                            <div className="flex items-center justify-between">
+                                <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary-800 text-primary-800"><step.icon className="size-5.5" /></span>
+                                <span aria-hidden className="text-4xl font-bold text-primary-300">{index + 1}</span>
+                            </div>
+                            <h3 className="mt-10 text-xl font-bold">{step.title}</h3>
+                            <p className="mt-2 text-muted-foreground">{step.text}</p>
+                        </li>
                     ))}
-                </div>
+                </ol>
             </div>
-        </motion.div>
+        </section>
     );
 };
-
-const DiscoverCard = ({
-    imageSrc,
-    title,
-    description,
-}: {
-    imageSrc: string;
-    title: string;
-    description: string;
-}) => (
-    <div className="px-4 py-12 shadow-lg rounded-lg bg-primary-50 md:h-72">
-        <div className="bg-primary-700 p-[0.6rem] rounded-full mb-4 h-10 w-10 mx-auto">
-            <Image
-                src={imageSrc}
-                width={30}
-                height={30}
-                className="w-full h-full"
-                alt={title}
-            />
-        </div>
-        <h3 className="mt-4 text-xl font-medium text-gray-800">{title}</h3>
-        <p className="mt-2 text-base text-gray-500">{description}</p>
-    </div>
-);
 
 export default DiscoverSection;

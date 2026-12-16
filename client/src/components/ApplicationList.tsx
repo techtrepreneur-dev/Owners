@@ -53,21 +53,21 @@ const ApplicationList = ({ applications: rawApplications, user }: ApplicationLis
     return (
         <div className="w-full">
             {/* filters */}
-            <div className="flex justify-between items-center mb-5 px-3">
-                <div className="hidden md:flex gap-3 p-2 rounded bg-primary-100">
-                    <button onClick={() => handleFilter("status", "all")} className={`border ${(filterOptions[1] === "all" && filterOptions[0] === "status") ? "bg-primary-700 text-primary-100 border-secondary-800" : "border-primary-300 text-primary-600"}  rounded cursor-pointer px-3 py-1  text-[12px]`}>All</button>
-                    <button onClick={() => handleFilter("status", "Pending")} className={`border ${filterOptions[1] === "Pending" ? "bg-primary-700 text-primary-100 border-secondary-800" : "border-primary-300 text-primary-600"}  rounded cursor-pointer px-3 py-1  text-[12px]`}>Pending</button>
-                    <button onClick={() => handleFilter("status", "Approved")} className={`border ${filterOptions[1] === "Approved" ? "bg-primary-700 text-primary-100 border-secondary-800" : "border-primary-300 text-primary-600"}  rounded cursor-pointer px-3 py-1  text-[12px]`}>Approved</button>
-                    {user === 'tenant' && <button onClick={() => handleFilter("status", "Denied")} className={`border ${filterOptions[1] === "Denied" ? "bg-primary-700 text-primary-100 border-secondary-800" : "border-primary-300 text-primary-600"}  rounded cursor-pointer px-3 py-1  text-[12px]`}>Denied</button>}
-                    <button onClick={() => handleFilter("status", "Closed")} className={`border ${filterOptions[1] === "Closed" ? "bg-primary-700 text-primary-100 border-secondary-800" : "border-primary-300 text-primary-600"}  rounded cursor-pointer px-3 py-1  text-[12px]`}>Closed</button>
+            <div className="flex justify-between items-center mb-5">
+                <div className="hidden flex-wrap gap-2 md:flex">
+                    <button onClick={() => handleFilter("status", "all")} className={`border ${(filterOptions[1] === "all" && filterOptions[0] === "status") ? "border-primary-700 bg-primary-700 text-white" : "bg-white text-primary-600 hover:bg-primary-200"} rounded-full px-4 py-2 text-sm font-semibold transition-colors`}>All</button>
+                    <button onClick={() => handleFilter("status", "Pending")} className={`border ${filterOptions[1] === "Pending" ? "border-primary-700 bg-primary-700 text-white" : "bg-white text-primary-600 hover:bg-primary-200"} rounded-full px-4 py-2 text-sm font-semibold transition-colors`}>Pending</button>
+                    <button onClick={() => handleFilter("status", "Approved")} className={`border ${filterOptions[1] === "Approved" ? "border-primary-700 bg-primary-700 text-white" : "bg-white text-primary-600 hover:bg-primary-200"} rounded-full px-4 py-2 text-sm font-semibold transition-colors`}>Approved</button>
+                    {user === 'tenant' && <button onClick={() => handleFilter("status", "Denied")} className={`border ${filterOptions[1] === "Denied" ? "border-primary-700 bg-primary-700 text-white" : "bg-white text-primary-600 hover:bg-primary-200"} rounded-full px-4 py-2 text-sm font-semibold transition-colors`}>Denied</button>}
+                    <button onClick={() => handleFilter("status", "Closed")} className={`border ${filterOptions[1] === "Closed" ? "border-primary-700 bg-primary-700 text-white" : "bg-white text-primary-600 hover:bg-primary-200"} rounded-full px-4 py-2 text-sm font-semibold transition-colors`}>Closed</button>
 
                 </div>
                 <div className="flex w-full md:w-auto justify-between md:justify-start gap-5 items-center">
                     <DropdownMenu>
-                        <DropdownMenuTrigger className="flex items-center cursor-pointer gap-2 focus:outline-none">
-                            <FiSliders className="text-gray-500 h-7 w-7 p-1.5 rounded-full shadow-md border border-gray-300 bg-primary-100 " />
+                        <DropdownMenuTrigger aria-label="Filter applications" className="rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 flex items-center cursor-pointer gap-2 focus:outline-none">
+                            <FiSliders className="size-10 rounded-full border bg-white p-3" />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-96 p-2 bg-white border border-primary-200 text-primary-700">
+                        <DropdownMenuContent className="w-80 max-w-[90vw] rounded-2xl border bg-white p-3 text-primary-700">
                             <div className="text-sm">Filter by:</div>
                             <div className='flex gap-3 my-1'>
                                 <button
@@ -155,7 +155,7 @@ const ApplicationList = ({ applications: rawApplications, user }: ApplicationLis
                                         className={`cursor-pointer px-2 py-1.5 rounded ${filterOptions[1] === 'this_week' ? 'bg-primary-100!' : ''} border-2 border-primary-200  mb-1 hover:bg-primary-600! hover:text-primary-100! text-xs!`}
                                         onClick={() => handleFilter("days", "this_week")}
                                     >
-                                        Thsi week
+                                        This week
                                     </div>
                                     <div
                                         className={`cursor-pointer px-2 py-1.5 rounded ${filterOptions[1] === 'older' ? 'bg-primary-100!' : ''} border-2 border-primary-200  mb-1 hover:bg-primary-600! hover:text-primary-100! text-xs!`}
@@ -191,21 +191,23 @@ const ApplicationList = ({ applications: rawApplications, user }: ApplicationLis
 
 
                     {/* View Mode */}
-                    <div className="flex border rounded">
+                    <div className="flex overflow-hidden rounded-full border bg-white">
                         <button
                             className={`
-                                px-2 py-1.5  rounded-none rounded-l hover:bg-primary-600 hover:text-primary-50
+                                px-4 py-3 transition-colors hover:bg-primary-600 hover:text-primary-50
                                ${viewMode === "grid" ? "bg-primary-700 text-primary-50" : ""}
                             `}
+                            aria-label="Card view"
                             onClick={() => setViewMode("grid")}
                         >
                             <List className="w-4 h-4" />
                         </button>
                         <button
                             className={`
-                                px-2 py-1.5 rounded-none rounded-r hover:bg-primary-600 hover:text-primary-50 
+                                px-4 py-3 transition-colors hover:bg-primary-600 hover:text-primary-50 
                                 ${viewMode === "list" ? "bg-primary-700 text-primary-50" : ""}
                             `}
+                            aria-label="Table view"
                             onClick={() => setViewMode("list")}
                         >
                             <Grid className="w-4 h-4" />
@@ -224,17 +226,17 @@ const ApplicationList = ({ applications: rawApplications, user }: ApplicationLis
                         (
                             <div className="flex justify-between gap-5 w-full pb-4 px-4">
                                 {application.status === "Approved" ? (
-                                    <div className="bg-green-200 p-4 text-primary-600 grow flex items-center">
+                                    <div className="grow rounded-xl bg-green-50 px-4 py-3 text-sm font-semibold text-green-800 flex items-center">
                                         <CircleCheckBig className="w-5 h-5 mr-2" />
                                         Your application has been approved
                                     </div>
                                 ) : application.status === "Pending" ? (
-                                    <div className="bg-blue-100 p-4 text-primary-600 grow flex items-center">
+                                    <div className="grow rounded-xl bg-secondary-800/15 px-4 py-3 text-sm font-semibold text-primary-700 flex items-center">
                                         <Clock className="w-5 h-5 mr-2" />
                                         Your application is pending approval
                                     </div>
                                 ) : (
-                                    <div className="bg-red-100 p-4 text-red-700 grow flex items-center">
+                                    <div className="grow rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 flex items-center">
                                         <XCircle className="w-5 h-5 mr-2" />
                                         Your application has been denied
                                     </div>
@@ -245,7 +247,7 @@ const ApplicationList = ({ applications: rawApplications, user }: ApplicationLis
             )) : <ApplicationTable
                 applications={userApplication}
                 userType={user} />}
-            {applicationData.length <= 0 && <div className="text-sm">No application available</div>}
+            {applicationData.length <= 0 && <div className="rounded-2xl border border-dashed bg-white py-16 text-center text-muted-foreground">No application available</div>}
         </div>
     );
 };

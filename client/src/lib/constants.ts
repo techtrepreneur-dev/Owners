@@ -107,4 +107,4 @@ export const PropertyTypeIcons: Record<PropertyTypeEnum, LucideIcon> = {
 };
 
 // Add this constant at the end of the file
-export const NAVBAR_HEIGHT = 54; // in pixels
+export const NAVBAR_HEIGHT = 64; // in pixels

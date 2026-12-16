@@ -69,7 +69,7 @@ const PropertyLocation = ({ property }: PropertyDetailsProps) => {
                 </a>
             </div>
             <div
-                className="relative mt-4 h-[300px] rounded-lg overflow-hidden"
+                className="relative mt-4 h-75 rounded-lg overflow-hidden"
                 ref={mapContainerRef}
             />
         </div>

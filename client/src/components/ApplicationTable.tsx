@@ -127,7 +127,7 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                     }
                     {userType === 'manager' &&
                         <div className="flex justify-end items-center pt-3 pb-1 p-5 bg-[#f8fafc] border border-[#e2e8f0] rounded-tl-lg rounded-tr-lg">
-                            <InfoCard title="Cancle Applications" paragraph1="Cancle multiple appliations">
+                            <InfoCard title="Cancel Applications" paragraph1="Cancel multiple applications">
                                 <div>
                                     <button
                                         onClick={() => setDialogOpen({ open: true, type: "decline-multiple" })}
@@ -136,7 +136,7 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                     </button>
                                     {(dialogOpen.open && dialogOpen.type === "decline-multiple") && <ConfirmActionDialog
                                         state={{ open: dialogOpen.open, action: setDialogOpen }}
-                                        text={{ header: "Decline Applications", description: "Decling applications will remove it from your list permanently." }}
+                                        text={{ header: "Decline Applications", description: "Declining applications will remove it from your list permanently." }}
                                         action={() => declineMultipleApp(select.state.ids)} />}
                                 </div>
                             </InfoCard>
@@ -246,7 +246,7 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                                             </InfoCard>
                                                         }
                                                         {item.status === "Pending" &&
-                                                            <InfoCard paragraph1='Agent has not approved your application yet. Wait for approval or cancle application.'>
+                                                            <InfoCard paragraph1='Agent has not approved your application yet. Wait for approval or cancel application.'>
                                                                 <span className={`px-1 py-0.5 bg-blue-400 border-blue-400 border-2 flex gap-1 items-center text-white rounded text-[10px]`}>
                                                                     {item.status}
                                                                 </span>
@@ -262,7 +262,7 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                                         }
                                                         {item.status === "Closed" &&
                                                             <InfoCard paragraph1="You're the new temporary owner of this property">
-                                                                <button className={`px-1 py-0.5 bg-secondary-800  flex gap-1 items-center text-white rounded text-[10px]`}>
+                                                                <button className={`px-1 py-0.5 bg-secondary-800  flex gap-1 items-center text-primary-800 rounded text-[10px]`}>
                                                                     {item.status}
                                                                 </button>
                                                             </InfoCard>
@@ -273,20 +273,20 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                                 {userType === "manager" &&
                                                     <div className='flex'>
                                                         {item.status === "Approved" &&
-                                                            <InfoCard title="Approved Application" paragraph1="You have accepted this application." paragraph2="Tenent will be notified of your decision.">
+                                                            <InfoCard title="Approved Application" paragraph1="You have accepted this application." paragraph2="Tenant will be notified of your decision.">
                                                                 <span className={`px-1.5 py-0.5 bg-green-600 border-green-600 border-2 flex gap-1 items-center text-white rounded text-[10px]`}>
                                                                     {item.status}
                                                                 </span>
                                                             </InfoCard>}
                                                         {item.status === "Pending" &&
-                                                            <InfoCard title="Pending Application" paragraph1="Accept application to see tenent contacts. Tenant will also be notified of you decision.">
+                                                            <InfoCard title="Pending Application" paragraph1="Accept application to see tenant contacts. Tenant will also be notified of your decision.">
                                                                 <span className={`px-1.5 py-0.5 bg-blue-400 border-blue-400 border-2 flex gap-1 items-center text-white rounded text-[10px]`}>
                                                                     {item.status}
                                                                 </span>
                                                             </InfoCard>}
                                                         {item.status === "Closed" &&
                                                             <InfoCard title="Closed Application" paragraph1="This property is no longer in the open market.">
-                                                                <span className={`px-1.5 py-0.5 bg-secondary-800  flex gap-1 items-center text-white rounded text-[10px]`}>
+                                                                <span className={`px-1.5 py-0.5 bg-secondary-800  flex gap-1 items-center text-primary-800 rounded text-[10px]`}>
                                                                     {item.status}
                                                                 </span>
                                                             </InfoCard>}
@@ -295,12 +295,12 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                             </Cell>
                                             <Cell>{
                                                 userType === "manager" ?
-                                                    (<InfoCard paragraph1={`Name: ${item.name}`} paragraph2={`Phone: ${item.phoneNumber}`} paragraph3={`Phone: ${item.email}`}>
-                                                        <div>{item.phoneNumber}</div>
+                                                    (<InfoCard paragraph1={`Name: ${item.name}`} paragraph2={`Phone: ${item.phoneNumber || "shown after approval"}`} paragraph3={`Email: ${item.email || "shown after approval"}`}>
+                                                        <div>{item.phoneNumber || "After approval"}</div>
                                                     </InfoCard>)
                                                     :
-                                                    <InfoCard paragraph1={`Name: ${item.property.manager.firstName + " " + item.property.manager.lastName}`} paragraph2={`Phone: ${item.property.manager.phone}`} paragraph3={`Phone: ${item.property.manager.email}`}>
-                                                        <div>{item.property.manager.phone}</div>
+                                                    <InfoCard paragraph1={`Name: ${item.property.manager.firstName + " " + item.property.manager.lastName}`} paragraph2={`Phone: ${item.property.manager.phone || "shown after approval"}`} paragraph3={`Email: ${item.property.manager.email || "shown after approval"}`}>
+                                                        <div>{item.property.manager.phone || "After approval"}</div>
                                                     </InfoCard>
                                             }
                                             </Cell>
@@ -309,19 +309,19 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                                 {userType === "tenant" && (
                                                     <div className="flex gap-3 items-center mt-4">
                                                         {(item.status === "Pending" || item.status === "Approved") &&
-                                                            <InfoCard title="Cancle Application" paragraph1='Will remove application from your applications list permanently, and agent will no longer be able to view it.'>
+                                                            <InfoCard title="Cancel Application" paragraph1='Will remove application from your applications list permanently, and agent will no longer be able to view it.'>
                                                                 <button
                                                                     onClick={() => setDialogOpen({ open: true, type: "cancle" })}
                                                                     className={`px-1.5 py-0.5 border-2 border-red-400 text-red-500 flex gap-1 cursor-pointer items-center rounded text-[10px]`}
                                                                 >
-                                                                    Cancle {isCanclePending ? <Loader2 size={14} className="transform animate-spin" /> : ""}
+                                                                    Cancel {isCanclePending ? <Loader2 size={14} className="transform animate-spin" /> : ""}
                                                                 </button>
                                                             </InfoCard>
 
                                                         }
                                                         {(dialogOpen.open && dialogOpen.type === "cancle") && <ConfirmActionDialog
                                                             state={{ open: dialogOpen.open, action: setDialogOpen }}
-                                                            text={{ header: "Cancle Application", description: "Cancling application will delete it and agent will no longer be able to view it." }}
+                                                            text={{ header: "Cancel Application", description: "Cancelling application will delete it and agent will no longer be able to view it." }}
                                                             action={() => cancleApp(item.id)} />}
 
                                                         {item.status === "Denied" &&
@@ -342,7 +342,7 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                                         {(item.status !== "Approved" && item.status !== "Closed") && (
                                                             <button
                                                                 onClick={() => acceptApplication(item.id)}
-                                                                className={`px-1.5 py-0.5 bg-secondary-800 cursor-pointer border-2 border-secondary-800 flex gap-1 items-center text-white rounded text-[10px]`}
+                                                                className={`px-1.5 py-0.5 bg-secondary-800 cursor-pointer border-2 border-secondary-800 flex gap-1 items-center text-primary-800 rounded text-[10px]`}
                                                             >
                                                                 Accept {isPending ? <Loader2 className="transform animate-spin" size={13} /> : ""}
                                                             </button>
@@ -374,7 +374,7 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                                                     </button>
                                                                     {(dialogOpen.open && dialogOpen.type === "decline") && <ConfirmActionDialog
                                                                         state={{ open: dialogOpen.open, action: setDialogOpen }}
-                                                                        text={{ header: "Decline Application", description: "Decling application will remove it from your list permanently." }}
+                                                                        text={{ header: "Decline Application", description: "Declining application will remove it from your list permanently." }}
                                                                         action={() => cancleApp(item.id)} />}
                                                                 </div>
                                                             </>)

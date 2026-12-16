@@ -1,11 +1,11 @@
 "use client"
 import { useEffect, useState } from 'react'
 import { EyeClosedIcon, EyeIcon, File, Loader2, } from 'lucide-react'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
+import AuthShell from '@/components/auth/AuthShell'
 import useChangePassword from '@/hooks/auth/useChangePassword'
 import { usePasswordResetStore } from '@/store/auth/usePasswordResetStore'
 import { changePasswordSchema, type ChangePasswordFormValues } from '@/validations/auth-validation'
@@ -35,16 +35,7 @@ export default function Page() {
     }
 
     return (
-        <section>
-            <div className="container mx-auto px-6">
-                <a href="/landing" className="font-semibold tracking-wide block mt-3"> <span className="text-3xl">O</span><span className="text-2xl">w</span><span className="text-xl">n</span><span className="text-sm text-secondary-800">ers</span> </a>
-                <div className="flex justify-center sand-500">
-                    <div className="w-full md:w-5/12 py-10">
-                        <div className='flex justify-center'><Image src="/passcode.png" width={1000} height={1000} alt="" className='size-20' /></div>
-                        <div className="text-xl font-semibold mt-3 mb-3">Change Passw<span className="text-secondary-800">ord </span></div>
-                        <div className="text-xs mb-5 font-bold">Set a new password for your account</div>
-
-                        <div className=''>
+        <AuthShell title="Choose a new password" subtitle={"You'll use it the next time you sign in."}>
                             <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
                                 <div className="mb-5">
                                     <label className="block text-primary-700 font-medium mb-1">
@@ -55,7 +46,7 @@ export default function Page() {
                                             type="email"
                                             value={email ?? ""}
                                             readOnly
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-md bg-gray-100 focus:outline-none"
+                                            className="h-12 w-full rounded-xl border border-primary-300 bg-primary-100 px-4 outline-none"
                                         />
                                     </div>
                                 </div>
@@ -70,7 +61,7 @@ export default function Page() {
                                             type={showPassword ? "text" : "password"}
                                             {...register("password")}
                                             placeholder="Enter Password"
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                            className="h-12 w-full rounded-xl border border-primary-300 px-4 outline-none transition placeholder:text-primary-500 focus:border-primary-700 focus:ring-3 focus:ring-secondary-800/40"
                                             required
                                         />
                                         <button
@@ -87,7 +78,7 @@ export default function Page() {
                                     </div>
                                     <p className="text-xs text-red-500 font-semiboldy">{errors.password?.message}</p>
                                     <p className="text-xs text-gray-500 mt-1">
-                                        Use 8 or more characters with a mix of letters, numbers & symbols
+                                        8 or more characters, with a capital letter and a number
                                     </p>
                                 </div>
 
@@ -101,7 +92,7 @@ export default function Page() {
                                             type={showConfirmPassword ? "text" : "password"}
                                             {...register("confirmPassword")}
                                             placeholder="Enter Confirm Password"
-                                            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                            className="h-12 w-full rounded-xl border border-primary-300 px-4 outline-none transition placeholder:text-primary-500 focus:border-primary-700 focus:ring-3 focus:ring-secondary-800/40"
                                             required
                                         />
                                         <button
@@ -121,14 +112,9 @@ export default function Page() {
 
 
                                 <div className='flex justify-center mt-5'>
-                                    <button disabled={isLoading} className='flex items-center gap-1 bg-primary-700  hover:bg-primary-600 transition-all duration-300  text-sm font-semibold text-primary-100 rounded cursor-pointer px-5 py-2'>{isLoading ? <Loader2 className='transform animate-spin' /> : <>Save <File className='size-4' /></>}  </button>
+                                    <button disabled={isLoading} className='flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-secondary-800 font-bold text-primary-800 transition-colors hover:bg-secondary-600 disabled:opacity-60'>{isLoading ? <Loader2 className='transform animate-spin' /> : <>Save <File className='size-4' /></>}  </button>
                                 </div>
                             </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </section>
+        </AuthShell>
     )
 }

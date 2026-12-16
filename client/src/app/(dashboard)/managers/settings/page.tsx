@@ -4,8 +4,8 @@ export default function page() {
     return (
         <div className='flex justify-center'>
             <div className="w-full">
-                <div className='mb-2'>
-                    <div className='text-xl font-semibold'>Manager Profile</div>
+                <div className='mb-5'>
+                    <div className='text-3xl font-bold tracking-tight'>Manager Profile</div>
                 </div>
                 <ProfileDetails />
             </div>
