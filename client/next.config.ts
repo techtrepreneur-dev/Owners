@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
       {
-        // R2 public bucket (NEXT_PUBLIC_R2_PUBLIC_URL)
+        // R2 public bucket (the links come from the API, built from R2_PUBLIC_URL in server/.env)
         protocol: "https",
         hostname: "*.r2.dev",
         pathname: "/**",

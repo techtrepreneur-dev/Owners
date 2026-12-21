@@ -27,7 +27,7 @@ const ImagePreviews = ({ medias }: ImagePreviewsProps) => {
                     className={`absolute inset-0 transition-opacity duration-500 ease-in-out opacity-100`}
                 >
                     <Image
-                        src={resolveMediaUrl(medias[currentMediaIndex].key) || "/singlelisting-2.jpg"}
+                        src={resolveMediaUrl(medias[currentMediaIndex].url) || "/singlelisting-2.jpg"}
                         alt={`Property Image`}
                         fill
                         // priority={index == 0}
@@ -40,7 +40,7 @@ const ImagePreviews = ({ medias }: ImagePreviewsProps) => {
                 <div
                     className={`absolute inset-0 left-0 top-0 transition-opacity duration-500 ease-in-out opacity-100`}
                 >
-                    <video src={resolveMediaUrl(medias[currentMediaIndex].key) || ""} autoPlay controls loop className="object-cover w-full h-full" />
+                    <video src={resolveMediaUrl(medias[currentMediaIndex].url) || ""} autoPlay controls loop className="object-cover w-full h-full" />
                 </div>
             }
 

@@ -391,29 +391,12 @@ export async function uploadMediaToR2(
   }
 }
 
-export function resolveMediaUrl(keyOrUrl?: string | null): string | null {
-  if (!keyOrUrl) return null;
-
-  const trimmed = keyOrUrl.trim();
-  if (!trimmed) return null;
-
-  // Already a full http(s) URL
-  if (/^https?:\/\//i.test(trimmed)) {
-    try {
-      return new URL(trimmed).toString();
-    } catch {
-      return null;
-    }
-  }
-
-  const baseUrl = process.env.NEXT_PUBLIC_R2_PUBLIC_URL?.replace(/\/+$/, "");
-  if (!baseUrl) return null;
-
-  const cleanKey = trimmed.replace(/^\/+/, "");
-  const fullUrl = `${baseUrl}/${cleanKey}`;
-
+/** The full photo/video link the API sent (item.url), checked; null if missing or not a link. */
+export function resolveMediaUrl(url?: string | null): string | null {
+  const trimmed = url?.trim();
+  if (!trimmed || !/^https?:\/\//i.test(trimmed)) return null;
   try {
-    return new URL(fullUrl).toString();
+    return new URL(trimmed).toString();
   } catch {
     return null;
   }

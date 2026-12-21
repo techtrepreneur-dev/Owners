@@ -49,6 +49,9 @@ export const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID as string;
 export const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID as string;
 export const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY as string;
 export const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME as string;
+// the bucket's public address (https://pub-xxxx.r2.dev or a custom domain): API responses give
+// every photo/video a full link built from it, so the frontend needs no R2 setting
+export const R2_PUBLIC_URL = (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, "");
 export const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/jpg"];
 export const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/mkv"];
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
