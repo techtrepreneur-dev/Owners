@@ -90,7 +90,8 @@ export type locationResponseType = {
   coordinates: coordinatesType;
 };
 
-export type mediaItemType = { key: string; mediaType: MediaType };
+/** url: the full link, added by the API (never sent back) */
+export type mediaItemType = { key: string; mediaType: MediaType; url?: string };
 
 export type propertyResponseType = {
   id: number;

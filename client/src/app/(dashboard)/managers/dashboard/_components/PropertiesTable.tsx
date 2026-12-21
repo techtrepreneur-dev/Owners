@@ -91,7 +91,7 @@ function PropertyRow({ property }: { property: propertyResponseType }) {
             <TableCell className="py-3">
                 <Link href={href} className="flex items-center gap-3">
                     <Image
-                        src={resolveMediaUrl(cover?.key) || "/placeholder.jpg"}
+                        src={resolveMediaUrl(cover?.url) || "/placeholder.jpg"}
                         alt=""
                         width={96}
                         height={96}

@@ -34,7 +34,7 @@ const Card = ({
 }: CardProps) => {
 
     const resolvedMedia = parseMedia(property.mediaUrls).map((item) => {
-        return { ...item, key: resolveMediaUrl(item.key) }
+        return { ...item, key: resolveMediaUrl(item.url) }
     })
 
     const imageMedia = resolvedMedia.filter((item) => item.mediaType === "image");

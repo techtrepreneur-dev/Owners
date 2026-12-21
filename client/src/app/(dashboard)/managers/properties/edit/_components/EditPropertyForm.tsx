@@ -176,7 +176,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                     {existingMedia.length > 0 && (
                                         <div className="grid grid-cols-4 md:grid-cols-8 gap-1 mb-4">
                                             {existingMedia.map((item, idx: number) => {
-                                                const url = resolveMediaUrl(item.key);
+                                                const url = resolveMediaUrl(item.url);
                                                 const isVideo = item.mediaType === "video";
                                                 return (
                                                     <div
@@ -569,7 +569,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                     <Image
                                         src={
                                             resolveMediaUrl(
-                                                existingMedia[selectedMediaIndex].key
+                                                existingMedia[selectedMediaIndex].url
                                             ) || "/placeholder.jpg"
                                         }
                                         alt="Property media"
@@ -582,7 +582,7 @@ const EditPropertyForm = ({ property }: EditPropertyFormProps) => {
                                     <video
                                         src={
                                             resolveMediaUrl(
-                                                existingMedia[selectedMediaIndex].key
+                                                existingMedia[selectedMediaIndex].url
                                             ) || ""
                                         }
                                         autoPlay

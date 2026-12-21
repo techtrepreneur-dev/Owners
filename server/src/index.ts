@@ -4,9 +4,10 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import morgan from "morgan";
 
-import { CLIENT_URL, isProduction, JWT_SECRET, PORT } from "./constants.js";
+import { CLIENT_URL, isProduction, JWT_SECRET, PORT, R2_PUBLIC_URL } from "./constants.js";
 import { authMiddleware } from "./middleware/authMiddleware.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { mediaLinks } from "./middleware/mediaLinks.js";
 
 /* ROUTE IMPORT */
 import authRoutes from "./routes/authRoutes.js";
@@ -16,6 +17,8 @@ import propertyRoutes from "./routes/propertyRoutes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import mediaRoutes from "./routes/mediaRoutes.js";
+
+if (!R2_PUBLIC_URL) console.log("R2_PUBLIC_URL is missing in .env: property photos and videos won't show");
 
 if (!JWT_SECRET) {
   console.log("JWT_SECRET is missing in .env");
@@ -43,6 +46,8 @@ app.use(
   }),
 );
 app.use(express.urlencoded({ extended: false }));
+// every photo/video in a response gets its full R2 link
+app.use(mediaLinks);
 
 app.get("/", (req, res) => {
   res.send("this is home");
