@@ -1,0 +1,2 @@
+src/components/ApplicationCard.tsx(259,25): error TS1005: '}' expected.
+src/components/ApplicationCard.tsx(259,26): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?

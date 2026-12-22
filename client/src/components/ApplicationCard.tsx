@@ -1,5 +1,5 @@
-"use client"
-import { Check, CheckCheckIcon, Clock, Loader2, Mail, MapPin, PhoneCall, StarIcon, UserCircle, XCircle } from "lucide-react";
+"use client";
+import { Check, CheckCheck, Clock, Loader2, Mail, MapPin, PhoneCall, StarIcon, UserCircle, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -25,36 +25,41 @@ const ApplicationCard = ({
     children,
 }: ApplicationCardProps) => {
 
-    const { mutate: approveApplication, isPending } = useApproveApplication()
+    const { mutate: approveApplication, isPending } = useApproveApplication();
     // tenant: deletes the application; manager: declines it
-    const { mutate: cancelApplication, isPending: isCanclePending } = useCancelApplication()
-    const { mutate: closeApplication, isPending: isClosePending } = useCloseApplication()
-    const [dialogOpen, setDialogOpen] = useState({ open: false, type: "" })
+    const { mutate: cancelApplication, isPending: isCanclePending } = useCancelApplication();
+    const { mutate: closeApplication, isPending: isClosePending } = useCloseApplication();
+    const [dialogOpen, setDialogOpen] = useState({ open: false, type: "" });
 
     const isToggleInfo = useInfoGuideStore((s) => s.isInfoOn);
 
+<<<<<<< HEAD
     const cover = parseMedia(application.property.mediaUrls).find((item) => item.mediaType === "image")
     const [imgSrc, setImgSrc] = useState(resolveMediaUrl(cover?.url) || "/placeholder.jpg");
+=======
+    const cover = parseMedia(application.property.mediaUrls).find((item) => item.mediaType === "image");
+    const [imgSrc, setImgSrc] = useState(resolveMediaUrl(cover?.key) || "/placeholder.jpg");
+>>>>>>> revamp-02
 
     const contactPerson =
         userType === "manager" ? application.tenant : application.property.manager;
 
-    const dateTime = dateFormater(application.createdAt)
+    const dateTime = dateFormater(application.createdAt);
 
-    const acceptApplication = (applicationId: number) => approveApplication(applicationId)
+    const acceptApplication = (applicationId: number, email: string, name: string, propertyName: string) => approveApplication(applicationId, email, name, propertyName);
 
     const cancleApp = (applicationId: number) => {
-        cancelApplication(applicationId)
-        setDialogOpen({ open: false, type: "" })
-    }
+        cancelApplication(applicationId);
+        setDialogOpen({ open: false, type: "" });
+    };
 
     const closeApp = (applicationId: number) => {
-        closeApplication(applicationId)
-        setDialogOpen({ open: false, type: "" })
-    }
+        closeApplication(applicationId);
+        setDialogOpen({ open: false, type: "" });
+    };
 
     return (
-        <div className="mb-5 overflow-hidden rounded-2xl border bg-white">
+        <div className="mb-5  rounded-2xl border bg-white">
             <div className="flex flex-col lg:flex-row justify-between items-start px-6 md:px-7 py-6 gap-6 lg:gap-8">
                 {/* Property Info Section */}
                 <div className="w-full lg:basis-[40%]">
@@ -86,7 +91,12 @@ const ApplicationCard = ({
                                 </h2>
                                 <div className="flex items-center mb-2 text-sm">
                                     <MapPin className="w-5 h-5 mr-1" />
-                                    <span>{`${application.property.location.city}, ${application.property.location.country} `}</span>
+                                    <div>
+                                        <span>{`${application.property.location.address}`}</span>
+                                        <div className="font-bold">{`${application.property.location.city}`}</div>
+                                    </div>
+
+
                                 </div>
 
                                 {/* status and button */}
@@ -154,7 +164,7 @@ const ApplicationCard = ({
                                         {application.status === "Closed" &&
                                             <div>
                                                 <button className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-secondary-800 text-primary-800`}>
-                                                    {application.status} <CheckCheckIcon size={13} />
+                                                    {application.status} <CheckCheck size={13} />
                                                 </button>
                                                 <div className="text-xs mt-1">
                                                     You&apos;re the new temporary owner of this property
@@ -178,11 +188,18 @@ const ApplicationCard = ({
                         </div>
                         <hr className="mt-2 border-border" />
                     </div>
-                    <div className="font-semibold mt-3 md:mt-5 flex items-center">
+                    <div className="font-semibold mt-3  flex items-center">
                         <div className="text-primary-600">₦{application.property.pricePerMonth.toLocaleString()}{" "}<span className="text-sm font-normal"> / month</span></div>
                     </div>
-                    <div className="text-lg font-semibold flex items-center text-primary-600">
-                        <div>₦{application.property.totalFee.toLocaleString()}{" "}<span className="text-sm font-normal">/ Total</span></div>
+                    <div className="font-semibold  flex items-center">
+                        <div className="text-primary-600">₦{(application.property.pricePerMonth * 12).toLocaleString()}{" "}<span className="text-sm font-normal"> / year</span></div>
+                    </div>
+
+                    <div className="font-semibold  flex items-center">
+                        <div className="text-primary-600">₦{application.property.otherFees.toLocaleString()}{" "}<span className="text-sm font-normal"> / Other fees</span></div>
+                    </div>
+                    <div className="text-lg font-bold mt-3 flex items-center text-primary-600">
+                        <div>₦{application.property.totalFee.toLocaleString()}{" "}<span className="text-sm ">/ Total</span></div>
                     </div>
                 </div>
 
@@ -190,7 +207,7 @@ const ApplicationCard = ({
                 {/* <div className="hidden lg:block border-[0.5px] self-center border-primary-200 h-40" /> */}
 
                 {/* Contact Person Section */}
-                <div className="flex flex-col justify-start gap-5 w-full lg:basis-3/12 lg:h-48 ">
+                <div className="flex flex-col justify-start gap-5 w-full lg:basis-3/12 ">
                     <div className="mt-3">
                         <div className="text-lg font-semibold flex justify-between gap-2 items-center">
                             <div className="flex gap-2 items-center text-sm"><UserCircle className="text-primary-500" /> {userType === "manager" ? "Tenant" : "Agent Contact"} </div>
@@ -200,14 +217,14 @@ const ApplicationCard = ({
                                     {application.status}
                                     {application.status === "Approved" && <Check size={15} />}
                                     {application.status === "Pending" && <Clock size={13} />}
-                                    {application.status === "Closed" && <CheckCheckIcon size={13} />}
+                                    {application.status === "Closed" && <CheckCheck size={13} />}
                                 </div>}
                         </div>
                         <hr className="mt-2 border-border" />
                     </div>
                     <div className="flex gap-4">
                         {userType === "tenant" &&
-                            <>
+                            (<>
                                 {(application.status === "Pending" || application.status === "Denied") ? (
                                     <>
                                         <div>
@@ -235,17 +252,26 @@ const ApplicationCard = ({
                                                 <Mail className="w-5 h-5 mr-2" />
                                                 {contactPerson.email}
                                             </div>
+                                            <Link
+                                                href={`/tenants/messages?applicationId=${application.id}`}
+                                                className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-primary-700 text-white transition-colors hover:bg-primary-800"
+                                            >
+                                                <span className="flex size-3.5 items-center justify-center">
+                                                    <Mail className="size-3.5" />
+                                                </span>
+                                                Message {contactPerson.firstName}
+                                            </Link>
                                         </div>
                                     </>
                                 )}
                             </>
-                        }
+                            )}
                         {userType === "manager" && (
                             <>
                                 <div>
                                     <span aria-hidden className="flex size-11 items-center justify-center rounded-full bg-secondary-800 text-sm font-bold text-primary-800">
-                                                {`${contactPerson.firstName[0] ?? ""}${contactPerson.lastName[0] ?? ""}`.toUpperCase()}
-                                            </span>
+                                        {`${contactPerson.firstName[0] ?? ""}${contactPerson.lastName[0] ?? ""}`.toUpperCase()}
+                                    </span>
                                 </div>
                                 <div className="flex flex-col gap-2">
                                     <div className="font-semibold">{application.name}</div>
@@ -259,6 +285,15 @@ const ApplicationCard = ({
                                                 <Mail className="w-5 h-5 mr-2" />
                                                 {application.email}
                                             </div>
+                                            <Link
+                                                href={`/managers/messages?applicationId=${application.id}`}
+                                                className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-primary-700 text-white transition-colors hover:bg-primary-800"
+                                            >
+                                                <span className="flex size-3.5 items-center justify-center">
+                                                    <Mail className="size-3.5" />
+                                                </span>
+                                                Message {application.name.split(" ")[0]}
+                                            </Link>
                                         </div>
                                     }
                                     {application.status === "Pending" && <div className="font-medium text-sm">
@@ -283,7 +318,7 @@ const ApplicationCard = ({
                                 <div>
                                     {isToggleInfo && <InfoBox title="Pending Application" paragraph1="Accept application to see tenant contacts. Tenant will also be notified of your decision." />}
                                     <button
-                                        onClick={() => acceptApplication(application.id)}
+                                        onClick={() => acceptApplication(application.id, application.email, application.name, application.property.name)}
                                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-secondary-800 text-primary-800 transition-colors hover:bg-secondary-600`}
                                     >
                                         Accept {isPending ? <Loader2 className="transform animate-spin" size={13} /> : <Clock size={13} />}
@@ -298,7 +333,7 @@ const ApplicationCard = ({
                                         <button
                                             onClick={() => setDialogOpen({ open: true, type: "close" })}
                                             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold bg-primary-700 text-white transition-colors hover:bg-primary-800`}>
-                                            Close  {isClosePending ? <Loader2 className="transform animate-spin" size={13} /> : <CheckCheckIcon size={13} />}
+                                            Close  {isClosePending ? <Loader2 className="transform animate-spin" size={13} /> : <CheckCheck size={13} />}
                                         </button>
                                     </div>
 

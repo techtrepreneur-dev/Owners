@@ -242,3 +242,64 @@ export type completeMultipartType = {
   parts: { PartNumber: number; ETag: string }[];
 };
 export type abortMultipartType = { key: string; uploadId: string };
+
+// ---------------------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------------------
+
+export type messageType = {
+  id: number;
+  senderId: number;
+  senderRole: Role;
+  receiverId: number;
+  receiverRole: Role;
+  content: string;
+  isRead: boolean;
+  createdAt: string;
+  applicationId?: number;
+};
+
+export type conversationType = {
+  applicationId: number;
+  propertyId: number;
+  propertyName: string;
+  otherParty: {
+    id: number;
+    role: Role;
+    firstName: string;
+    lastName: string;
+  };
+  lastMessage: {
+    content: string;
+    createdAt: string;
+    isRead: boolean;
+    senderRole: Role;
+  };
+  unreadCount: number;
+};
+
+export type conversationMetaType = {
+  applicationId: number;
+  propertyId: number;
+  propertyName: string;
+  otherParty: {
+    id: number;
+    role: Role;
+    firstName: string;
+    lastName: string;
+  };
+};
+
+export type sendMessageType = {
+  receiverId: number;
+  receiverRole: Role;
+  content: string;
+  applicationId: number;
+};
+
+export type getConversationResponseType = {
+  success: boolean;
+  data: messageType[];
+  conversation?: conversationMetaType;
+  error: string | null;
+};

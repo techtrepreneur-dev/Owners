@@ -3,6 +3,7 @@ import type { Application, ApplicationStatus, Prisma } from "@prisma/client";
 
 import { MAX_APPROVED_APPLICATIONS } from "../constants.js";
 import { createError, prisma, type Tx } from "../utils.js";
+import { sendApplicationApprovedEmail } from "../helpers/sendEmail.js";
 
 // A tenant applies by paying the application fee (see paymentController.ts, which creates the
 // application once Paystack confirms the payment). The property's manager then approves,
@@ -61,6 +62,7 @@ async function lockProperty(tx: Tx, propertyId: number) {
 async function findManagersApplication(tx: Tx, req: Request, id: number) {
     const application = await tx.application.findFirst({
         where: { id, property: { managerId: req.userId } },
+        include: { tenant: true, property: true },
     });
     if (!application) throw createError(404, "Application not found");
     return application;
@@ -119,6 +121,12 @@ export const approveApplication = async (req: Request, res: Response) => {
 
         const approved = await tx.application.update({ where: { id }, data: { status: "Approved" } });
         await tx.property.update({ where: { id: found.propertyId }, data: { availStatus: false } });
+
+        await sendApplicationApprovedEmail(
+            found.tenant.firstName,
+            found.tenant.email,
+            found.property.name,
+        );
         return approved;
     });
 

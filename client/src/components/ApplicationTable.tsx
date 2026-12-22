@@ -342,7 +342,7 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                                         {(item.status !== "Approved" && item.status !== "Closed") && (
                                                             <button
                                                                 onClick={() => acceptApplication(item.id)}
-                                                                className={`px-1.5 py-0.5 bg-secondary-800 cursor-pointer border-2 border-secondary-800 flex gap-1 items-center text-primary-800 rounded text-[10px]`}
+                                                                className={`px-1.5 py-0.5 bg-secondary-800 cursor-pointer border-2 border-secondary-800 flex gap-1 items-center text-primary-800 rounded-md text-[11px]`}
                                                             >
                                                                 Accept {isPending ? <Loader2 className="transform animate-spin" size={13} /> : ""}
                                                             </button>
@@ -353,7 +353,7 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                                                 <div>
                                                                     <button
                                                                         onClick={() => setDialogOpen({ open: true, type: "close" })}
-                                                                        className={`px-1.5 py-0.5 bg-primary-700 cursor-pointer border-2 border-secondary-800 flex gap-1 items-center text-white rounded text-[12px]`}>
+                                                                        className={`px-1.5 py-0.5 bg-primary-700 cursor-pointer border-primary-700 border-2 flex gap-1 items-center text-white rounded-md text-[12px]`}>
                                                                         Close  {isClosePending ? <Loader2 className="transform animate-spin" size={13} /> : ""}
                                                                     </button>
                                                                     {(dialogOpen.open && dialogOpen.type === "close") && <ConfirmActionDialog
@@ -369,7 +369,7 @@ const ApplicationTable = ({ applications, userType }: ApplicationTableProps) => 
                                                                 <div>
                                                                     <button
                                                                         onClick={() => setDialogOpen({ open: true, type: "decline" })}
-                                                                        className={`px-1.5 py-0.5 border-2 border-red-400 text-red-500 flex gap-1 cursor-pointer items-center rounded text-[12px]`}>
+                                                                        className={`px-1.5 py-0.5 border-2 border-red-400 text-red-500 flex gap-1 cursor-pointer items-center rounded-md text-[11px]`}>
                                                                         Decline {isCanclePending ? <Loader2 className="transform animate-spin" size={13} /> : ""}
                                                                     </button>
                                                                     {(dialogOpen.open && dialogOpen.type === "decline") && <ConfirmActionDialog

@@ -255,6 +255,25 @@ export const paymentReferenceValidation = z.object({
 });
 
 // ---------------------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------------------
+
+export const sendMessageValidation = z.object({
+    receiverId: z.coerce.number().int().positive("Invalid receiver id"),
+    receiverRole: z.enum(["manager", "tenant"], { error: "Receiver role must be 'manager' or 'tenant'" }),
+    content: z.string().trim().min(1, "Message is required").max(5000, "Message is too long"),
+    applicationId: z.coerce.number().int().positive("Invalid application id"),
+});
+
+export const conversationValidation = z.object({
+    applicationId: z.coerce.number().int().positive("Invalid application id"),
+});
+
+export const markMessageReadValidation = z.object({
+    messageId: z.coerce.number().int().positive("Invalid message id"),
+});
+
+// ---------------------------------------------------------------------------------------
 // Media (uploads straight to R2)
 // ---------------------------------------------------------------------------------------
 

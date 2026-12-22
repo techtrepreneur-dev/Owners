@@ -152,6 +152,7 @@ model Application {
 
   property Property @relation(fields: [propertyId], references: [id])
   tenant   Tenant   @relation(fields: [tenantId], references: [id])
+  messages Message[]
 }
 
 
@@ -180,4 +181,22 @@ model VerificationCode {
   // wrong guesses so far; the token is thrown away after 5
   attempts  Int    @default(0)
   createdAt DateTime @default(now())
+}
+
+model Message {
+  id           Int      @id @default(autoincrement())
+  senderId     Int
+  senderRole   String   // "manager" | "tenant"
+  receiverId   Int
+  receiverRole String   // "manager" | "tenant"
+  content      String
+  isRead       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  application  Application @relation(fields: [applicationId], references: [id])
+  applicationId Int
+
+  @@index([applicationId])
+  @@index([senderId, senderRole])
+  @@index([receiverId, receiverRole])
 }

@@ -23,6 +23,7 @@ import propertyRoutes from "./routes/propertyRoutes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import mediaRoutes from "./routes/mediaRoutes.js";
+import messageRoutes from "./routes/messageRoutes.js";
 
 if (!R2_PUBLIC_URL)
   console.log(
@@ -70,6 +71,7 @@ app.use("/properties", propertyRoutes);
 app.use("/tenants", authMiddleware, tenantRoutes);
 app.use("/managers", authMiddleware, managerRoutes);
 app.use("/media", authMiddleware, mediaRoutes);
+app.use("/messages", authMiddleware, messageRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, error: "Route not found" });

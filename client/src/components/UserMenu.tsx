@@ -17,6 +17,7 @@ import { Switch } from "./ui/switch";
 import useLogout from "@/hooks/auth/useLogout";
 import { useInfoGuideStore } from "@/store/ui/useInfoGuideStore";
 import type { userResponseType } from "@/utils/types";
+import Image from "next/image";
 
 const getInitials = (user: userResponseType) => `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase();
 
@@ -35,8 +36,8 @@ export default function UserMenu({ user }: { user: userResponseType }) {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger aria-label="Account menu" className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-secondary-800 focus-visible:ring-offset-2">
-                <Avatar className="size-10">
-                    <AvatarFallback className="bg-secondary-800 text-sm font-bold text-primary-800">{getInitials(user)}</AvatarFallback>
+                <Avatar className="size-9">
+                    <AvatarFallback className="bg-secondary-800 text-sm font-bold text-primary-800"><Image src="/profile.png" width={1000} height={1000} className="w-8" alt="" /></AvatarFallback>
                 </Avatar>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={10} className="w-60 rounded-xl p-1.5">

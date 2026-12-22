@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Grid2X2, Heart, Home, Settings, type LucideIcon } from "lucide-react";
+import { FileText, Grid2X2, Heart, Home, Mail, Settings, type LucideIcon } from "lucide-react";
 
 import Logo from "./Logo";
 import {
@@ -27,12 +27,14 @@ const managerLinks: NavLink[] = [
     { icon: Grid2X2, label: "Dashboard", href: "/managers/dashboard" },
     { icon: Home, label: "Properties", href: "/managers/properties" },
     { icon: FileText, label: "Applications", href: "/managers/applications" },
+    { icon: Mail, label: "Messages", href: "/managers/messages" },
 ];
 
 const tenantLinks: NavLink[] = [
     { icon: Heart, label: "Favorites", href: "/tenants/favorites" },
     { icon: FileText, label: "Applications", href: "/tenants/applications" },
     { icon: Home, label: "Residences", href: "/tenants/residences" },
+    { icon: Mail, label: "Messages", href: "/tenants/messages" },
 ];
 
 const AppSidebar = ({ user }: { user?: userResponseType }) => {
