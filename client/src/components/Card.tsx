@@ -99,7 +99,7 @@ const Card = ({
 
                     {user?.role === "manager" && user.id === property.managerId &&
                         <div className="absolute right-3 bottom-3 flex gap-2">
-                            <Link href={`/managers/properties/${property.id}`} aria-label="Edit property" className="rounded-full bg-white p-2.5 shadow-sm transition-colors hover:bg-secondary-800"><Pen size={16} /></Link>
+                            <Link href={`/managers/properties/edit/${property.id}`} aria-label="Edit property" className="rounded-full bg-white p-2.5 shadow-sm transition-colors hover:bg-secondary-800"><Pen size={16} /></Link>
                             <button onClick={() => setDialogOpen({ open: true, type: "delete" })} aria-label="Delete property" className="rounded-full bg-white p-2.5 text-red-600 shadow-sm transition-colors hover:bg-red-50">{isDeletePending ? <Loader2 size={16} className="animate-spin" /> : <Trash size={16} />}</button>
                         </div>}
                     {(dialogOpen.open && dialogOpen.type === "delete") && <ConfirmActionDialog

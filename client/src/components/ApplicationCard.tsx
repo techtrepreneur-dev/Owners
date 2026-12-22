@@ -34,7 +34,7 @@ const ApplicationCard = ({
     const isToggleInfo = useInfoGuideStore((s) => s.isInfoOn);
 
     const cover = parseMedia(application.property.mediaUrls).find((item) => item.mediaType === "image");
-    const [imgSrc, setImgSrc] = useState(resolveMediaUrl(cover?.key) || "/placeholder.jpg");
+    const [imgSrc, setImgSrc] = useState(resolveMediaUrl(cover?.url) || "/placeholder.jpg");
 
     const contactPerson =
         userType === "manager" ? application.tenant : application.property.manager;
