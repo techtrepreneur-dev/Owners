@@ -60,6 +60,22 @@ export function sendVerificationEmail(firstName: string, email: string, token: s
     });
 }
 
+export function sendApplicationApprovedEmail(name: string, email: string, propertyName: string) {
+    // the client's /verify-email page reads token and email from the link
+    const link = `${CLIENT_URL}/tenants/applications`;
+
+    return sendEmail({
+        to: email,
+        subject: "Application Accepted",
+        html: layout(`
+      <p style="font-size:16px;font-weight:bold;letter-spacing:1px">Hey ${escapeHtml(name)}!</p>
+      <p style="font-size:14px;margin:0">Your application for <i> ${escapeHtml(propertyName)} </i> has been accepted. Quickly head over to your Owners dashboard and contact agent.</p>
+      <a href="${escapeHtml(link)}" style="display:inline-block;margin-top:10px;background:#27272a;color:#ffffff;padding:10px;border-radius:3px;font-size:14px;text-decoration:none">Dashboard</a>
+      `),
+    });
+}
+
+
 export function sendForgetPasswordOtpEmail(firstName: string, email: string, token: string) {
     return sendEmail({
         to: email,

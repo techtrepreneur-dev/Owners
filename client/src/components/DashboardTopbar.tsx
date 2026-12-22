@@ -24,10 +24,10 @@ export default function DashboardTopbar({ user }: { user?: userResponseType }) {
             </div>
 
             {user && (
-                <div className="flex items-center gap-3">
-                    <Button asChild className="h-10 rounded-full pr-1.5! pl-4! font-bold">
+                <div className="flex items-center gap-4">
+                    <Button asChild className="py-5! px-1.5 rounded-full md:pr-1.5! md:pl-4! font-bold">
                         <Link href={isManager ? "/managers/newproperty" : "/search"}>
-                            <span>{isManager ? "Add property" : "Search properties"}</span>
+                            <span className='hidden md:block'>{isManager ? "Add property" : "Search properties"}</span>
                             <span className="flex size-7 items-center justify-center rounded-full bg-secondary-800 text-primary-800">
                                 {isManager ? <Plus /> : <Search />}
                             </span>

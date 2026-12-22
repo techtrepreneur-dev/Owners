@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { FiSearch, FiSliders } from 'react-icons/fi'
 import type { propertyResponseType } from '@/utils/types'
+import Link from 'next/link'
 
 export default function PropertyList({ properties }: { properties: propertyResponseType[] }) {
 
@@ -13,7 +14,7 @@ export default function PropertyList({ properties }: { properties: propertyRespo
     const [clearSearch, setClearSearch] = useState<boolean>(false);
     const [propertyData, setPropertyData] = useState(properties);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
-    const [filterOptions, setFilterOptions] = useState<[string, string | number | boolean]>(['active', true]);
+    const [filterOptions, setFilterOptions] = useState<[string, string | number | boolean]>(['', '']);
     const router = useRouter()
 
     useEffect(() => {
@@ -200,16 +201,14 @@ export default function PropertyList({ properties }: { properties: propertyRespo
                 </div>
 
                 {/* add property button */}
-                <div>
-                    <Button
-                        onClick={() => router.push("/managers/newproperty")}
-                        variant="secondary"
-                        aria-label="New Property"
-                        className="h-11 rounded-full px-5 font-bold hover:bg-secondary-600">
-                        <>
-                            <Plus className="h-4 w-4" />
-                            <span className="hidden md:block">New Property</span>
-                        </>
+                <div className="flex items-center gap-3">
+                    <Button asChild className="py-5! px-1.5 rounded-full md:pr-1.5! md:pl-4! font-bold">
+                        <Link href="/managers/newproperty">
+                            <span className='hidden md:block'> New property</span>
+                            <span className="flex size-7 items-center justify-center rounded-full bg-secondary-800 text-primary-800">
+                                <Plus />
+                            </span>
+                        </Link>
                     </Button>
                 </div>
             </div>
